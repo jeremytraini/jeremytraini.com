@@ -2,11 +2,15 @@
 export const siteConfig = {
 	name: "Jeremy Traini",
 	title: "Jeremy Traini | Software Engineer in Sydney",
-	description: "Jeremy Traini is a Sydney-based software engineer and UNSW student building full-stack products across analytics, fintech, education and developer tooling.",
+	description: "Jeremy Traini is a Sydney-based software engineer at Pearler, building full-stack products across analytics, fintech, education and developer tooling.",
 	url: "https://jeremytraini.com",
 	ogImage: "/images/me.jpg",
 	email: "hi@jeremytraini.com",
 	jobTitle: "Software Engineer",
+	employer: {
+		name: "Pearler",
+		url: "https://pearler.com",
+	},
 	location: {
 		city: "Sydney",
 		region: "NSW",
@@ -31,7 +35,7 @@ export const siteConfig = {
 		"full-stack developer Australia",
 		"fintech software engineer",
 		"product engineer portfolio",
-		"UNSW student developer",
+		"Pearler software engineer",
 	],
 	authors: [{ name: 'Jeremy Traini' }],
 	creator: 'Jeremy Traini',
@@ -65,22 +69,8 @@ export const siteConfig = {
 		linkedin: "https://www.linkedin.com/in/jeremytraini",
 	},
 	navItems: [
-		{
-			label: "Me",
-			href: "#",
-		},
-		{
-			label: "Timeline",
-			href: "#timeline",
-		},
-		{
-			label: "Work",
-			href: "#work",
-		},
-		{
-			label: "Contact",
-			href: "#contact",
-		},
+		{ label: "Timeline", href: "/#timeline" },
+		{ label: "Work", href: "/#work" },
+		{ label: "Contact", href: "/#contact" },
 	],
-	timelineLineColour: "border-blue-900",
 };

@@ -1,26 +1,18 @@
-import './globals.css';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Gabarito } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import AnalyticsObserver from "@/components/AnalyticsObserver";
-import { Footer } from "@/components/Footer";
-import ScrollBehaviorManager from "@/components/ScrollBehaviorManager";
+import JsonLd from "@/components/JsonLd";
 import { siteConfig } from "@/config/site";
-import { Inter, Gabarito } from "next/font/google";
 import { getWebsiteSchema } from "@/lib/structuredData";
-import clsx from "clsx";
 
-const fontSans = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
+const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-gabarito" });
 
-const fontGabarito = Gabarito({
-  subsets: ["latin"],
-  variable: "--font-gabarito",
-});
-
-export const metadata = {
+export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.title,
@@ -73,45 +65,28 @@ export const metadata = {
   },
 };
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
-}
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "light",
+};
 
-export default function RootLayout({ children }) {
-  const websiteSchema = getWebsiteSchema();
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={clsx("bg-black", fontGabarito.variable)}
-    >
-      <head />
-      <body
-        className={clsx(
-          "min-h-screen  antialiased",
-          fontSans.variable
-        )}
-      >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-        />
+    <html lang="en-AU" className={gabarito.variable} data-scroll-behavior="smooth">
+      <body>
+        <JsonLd data={getWebsiteSchema()} />
         <AnalyticsObserver />
-        <ScrollBehaviorManager />
-        <div className="overflow-hidden relative flex flex-col">
-          <main className="w-full pt-10 flex-grow">
-            {children}
-            <SpeedInsights />
-          </main>
-          <Footer />
-        </div>
+        {children}
+        <footer className="site-footer sheet">
+          <div className="wrap">
+            <p>© {new Date().getFullYear()} Jeremy Traini</p>
+            <p>Sydney, Australia</p>
+          </div>
+        </footer>
+        <SpeedInsights />
         <Analytics />
         <GoogleAnalytics gaId="G-LTDR8ZYE09" />
       </body>
     </html>
-  )
+  );
 }

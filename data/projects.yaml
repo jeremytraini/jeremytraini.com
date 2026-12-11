@@ -182,12 +182,12 @@
   title: jeremytraini.com
   subtitle: Personal Website
   description: >-
-    Powered by modern web technologies, this website showcases my passion for
-    engineering and design.
+    The site you are on. Built with Next.js, TypeScript and hand-written CSS, with a
+    captcha on the front page that you are welcome to skip.
   technologies:
     - Next.js
-    - Axios
-    - TailwindCSS
+    - TypeScript
+    - CSS
   media:
     image:
       src: /images/thumbnails/jeremytraini.png
@@ -196,8 +196,6 @@
   repository:
     name: jeremytraini.com
     private: false
-  links:
-    live: '#'
   visibility:
     listed: true
 - id: unswstreams

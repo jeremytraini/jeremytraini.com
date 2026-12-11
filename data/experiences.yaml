@@ -1,35 +1,36 @@
-- type: Internship
-  name: InfoTrack
-  duration: 2022 - 2023
-  backgroundColor: "#ffffff"
-  website: "https://www.infotrack.com.au"
-  icon: infotrack
+# Oldest first. The last entry is the end of the line on the home page timeline.
+- name: InfoTrack
+  role: Internship
+  duration: 2022 – 2023
+  website: https://www.infotrack.com.au
+  logo: /images/timeline/infotrack_logo.png
 
-- type: Department Lead (Technical Support Systems)
-  name: Sunswift Racing
-  duration: "2024 - 2024"
-  backgroundColor: "#ffffff"
-  website: "https://www.sunswift.com/"
-  icon: sunswift
+- name: Progressive Sports Asia
+  role: Freelance
+  duration: 2023 – Present
+  website: https://prosportsasia.com/tekkerz-football/
+  logo: /images/timeline/psa_logo.png
 
-- type: Internship
-  name: Commonwealth Bank of Australia
-  duration: 2025 - 2026
-  backgroundColor: "#ffffff"
-  website: "https://www.commbank.com.au"
-  icon: commbank
+- name: Sunswift Racing
+  role: Department Lead, Technical Support Systems
+  duration: "2024"
+  website: https://www.sunswift.com/
+  logo: /images/timeline/sunswift_logo.png
 
-- type: Freelance
-  name: Progressive Sports Asia
-  duration: 2023 - Present
-  backgroundColor: "#ffffff"
-  website: "https://prosportsasia.com/tekkerz-football/"
-  icon: psa
-  hidden: true
+- name: Commonwealth Bank
+  role: Internship
+  duration: 2025 – 2026
+  website: https://www.commbank.com.au
+  logo: /images/timeline/commbank_logo.png
 
-- type: Honours Thesis
-  name: Pearler
-  duration: 2026 - Present
-  backgroundColor: "#ffffff"
-  website: "https://pearler.com"
-  icon: pearler
+- name: Pearler
+  role: Honours Thesis
+  duration: "2026"
+  website: https://pearler.com
+  logo: /images/timeline/pearler_logo.png
+
+- name: Pearler
+  role: Software Engineer, full-time
+  duration: Now
+  website: https://pearler.com
+  logo: /images/timeline/pearler_logo.png

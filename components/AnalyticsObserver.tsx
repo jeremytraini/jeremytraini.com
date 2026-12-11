@@ -4,7 +4,24 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { parseAnalyticsProps, trackEvent } from "@/lib/analytics";
 
-function getTrackingKey(element, eventName, props, pathname) {
+type Props = ReturnType<typeof parseAnalyticsProps>;
+
+interface ObserverOptions {
+  element: HTMLElement;
+  eventName?: string;
+  props: Props;
+  threshold: number;
+  rootMargin: string;
+  trackingKey: string;
+  durationMs?: number;
+}
+
+function getTrackingKey(
+  element: HTMLElement,
+  eventName: string | undefined,
+  props: Props,
+  pathname: string
+) {
   const explicitKey = element.dataset.analyticsKey;
 
   if (explicitKey) {
@@ -24,15 +41,15 @@ function getTrackingKey(element, eventName, props, pathname) {
 
 export default function AnalyticsObserver() {
   const pathname = usePathname();
-  const trackedEventKeysRef = useRef(new Set());
+  const trackedEventKeysRef = useRef(new Set<string>());
 
   useEffect(() => {
-    const handleClick = (event) => {
+    const handleClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) {
         return;
       }
 
-      const element = event.target.closest("[data-analytics-click]");
+      const element = event.target.closest<HTMLElement>("[data-analytics-click]");
 
       if (!element) {
         return;
@@ -55,7 +72,7 @@ export default function AnalyticsObserver() {
     trackedEventKeysRef.current = new Set();
 
     const observedElements = new WeakSet();
-    const cleanupObservers = [];
+    const cleanupObservers: (() => void)[] = [];
 
     const registerObserver = ({
       element,
@@ -65,12 +82,12 @@ export default function AnalyticsObserver() {
       rootMargin,
       trackingKey,
       durationMs = 0,
-    }) => {
+    }: ObserverOptions) => {
       if (!eventName || trackedEventKeysRef.current.has(trackingKey)) {
         return;
       }
 
-      let timeoutId = null;
+      let timeoutId: number | null = null;
 
       const fireEvent = () => {
         if (trackedEventKeysRef.current.has(trackingKey)) {
@@ -123,7 +140,7 @@ export default function AnalyticsObserver() {
       });
     };
 
-    const registerTrackedView = (element) => {
+    const registerTrackedView = (element: HTMLElement) => {
       if (!element || observedElements.has(element)) {
         return;
       }
@@ -175,7 +192,7 @@ export default function AnalyticsObserver() {
       });
     };
 
-    const scan = (root) => {
+    const scan = (root: HTMLElement) => {
       if (!root) {
         return;
       }
@@ -185,7 +202,7 @@ export default function AnalyticsObserver() {
       }
 
       root
-        .querySelectorAll?.("[data-analytics-view]")
+        .querySelectorAll<HTMLElement>("[data-analytics-view]")
         .forEach((element) => registerTrackedView(element));
     };
 
@@ -194,7 +211,7 @@ export default function AnalyticsObserver() {
     const mutationObserver = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === Node.ELEMENT_NODE) {
+          if (node instanceof HTMLElement) {
             scan(node);
           }
         });

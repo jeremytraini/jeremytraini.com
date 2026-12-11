@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { getProjectUrl } from "@/lib/projects";
+import { getProjectUrl, type Project } from "@/lib/projects";
 
 function absoluteUrl(path = "") {
   if (!path) return siteConfig.url;
@@ -56,7 +56,8 @@ export function getPersonSchema() {
     },
     worksFor: {
       "@type": "Organization",
-      name: "Pearler",
+      name: siteConfig.employer.name,
+      sameAs: siteConfig.employer.url,
     },
     affiliation: [
       {
@@ -88,7 +89,7 @@ export function getPersonSchema() {
       email: siteConfig.email,
       url: siteConfig.url,
     },
-    sameAs: [siteConfig.links.github, siteConfig.links.linkedin, siteConfig.links.dribbble],
+    sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
   };
 }
 
@@ -108,7 +109,7 @@ export function getProfilePageSchema() {
   };
 }
 
-export function getProjectsCollectionSchema(projects) {
+export function getProjectsCollectionSchema(projects: Project[]) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -133,7 +134,7 @@ export function getProjectsCollectionSchema(projects) {
   };
 }
 
-export function getBreadcrumbSchema(project) {
+export function getBreadcrumbSchema(project: Project) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -160,18 +161,15 @@ export function getBreadcrumbSchema(project) {
   };
 }
 
-export function getProjectSchema(project) {
+export function getProjectSchema(project: Project) {
   const projectUrl = `${siteConfig.url}${getProjectUrl(project.id)}`;
-  const schemaType =
-    project.seo?.schemaType ||
-    (!project.repository?.private && project.repository?.name ? "SoftwareSourceCode" : "CreativeWork");
+  const isPublicRepo = !project.isPrivate && project.githubRepo;
+  const schemaType = isPublicRepo ? "SoftwareSourceCode" : "CreativeWork";
   const sameAs = [
-    project.links?.live && project.links.live !== "#" ? project.links.live : null,
-    project.links?.figma || null,
-    project.links?.appStore || null,
-    !project.repository?.private && project.repository?.name
-      ? `https://github.com/jeremytraini/${project.repository.name}`
-      : null,
+    project.liveLink,
+    project.figmaLink,
+    project.appStoreUrl,
+    isPublicRepo ? `${siteConfig.links.github}/${project.githubRepo}` : null,
   ].filter(Boolean);
 
   return {
@@ -181,7 +179,7 @@ export function getProjectSchema(project) {
     headline: project.title,
     description: project.description,
     url: projectUrl,
-    image: absoluteUrl(project.media?.image?.src || project.imageUrl || siteConfig.ogImage),
+    image: absoluteUrl(project.imageUrl),
     author: {
       "@type": "Person",
       name: siteConfig.name,

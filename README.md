@@ -5,17 +5,14 @@ This repository contains the code for my personal website, built to showcase my 
 Access the website at [jeremytraini.com](https://jeremytraini.com).
 
 ## Features
-- **Responsive portfolio experience**: A polished landing page with project highlights, experience and contact details.
-- **Dynamic project content**: Project and timeline content is driven from structured data files for easy updates.
-- **Interactive UI**: Motion, carousels and polished visual details help the site feel more alive without overwhelming the content.
-- **Private repo requests**: Selected private repositories can be requested by email and the repository includes the API flow used to manage access.
+- **The captcha**: "Select all squares with things Jeremy built", on the home page. It is skippable and works from the keyboard.
+- **Content in YAML**: Projects live in `data/projects.yaml` and the timeline in `data/experiences.yaml`.
+- **Private repo requests**: Project pages link to a prefilled email, and the repository includes the API route used to grant access.
 
 ## Tech Stack
-- **Next.js 16**
-- **React 19**
-- **Tailwind CSS**
-- **NextUI**
-- **YAML content files**
+- **Next.js 16** and **React 19**
+- **TypeScript**
+- **Plain CSS**, in `app/globals.css`
 
 ## Running Locally
 This project uses Yarn.
@@ -27,17 +24,17 @@ yarn dev
 
 The app will then be available at [http://localhost:3000](http://localhost:3000).
 
+Before opening a pull request, run `yarn lint` and `yarn typecheck`.
+
 ## Environment Variables
 If you want to run the optional private-repository access flow locally, create a `.env` file with:
 
 ```bash
 REQUEST_ACCESS_CODE=example-code
 GITHUB_TOKEN=github-token-with-repo-access
-NUM_LINKEDIN_CONNECTIONS=20
-LINKEDIN_HEADLINE=Software Engineer
 ```
 
-Only `REQUEST_ACCESS_CODE` and `GITHUB_TOKEN` are required for the access-request API. The rest support content displayed in the UI.
+Nothing else on the site needs them.
 
 ## Feedback
 If you spot an issue or have feedback, feel free to open an issue or reach out directly.

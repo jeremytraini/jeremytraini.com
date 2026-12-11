@@ -2,6 +2,14 @@
 
 import { track } from "@vercel/analytics";
 
+type Props = Record<string, string | number | boolean | null | undefined>;
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 const ATTRIBUTION_STORAGE_KEY = "jt_analytics_attribution_v1";
 const UTM_KEYS = [
   "utm_source",
@@ -11,15 +19,15 @@ const UTM_KEYS = [
   "utm_content",
 ];
 
-function cleanProperties(properties = {}) {
+function cleanProperties(properties: Props = {}) {
   return Object.fromEntries(
     Object.entries(properties).filter(([, value]) => {
       return value !== undefined && value !== null && value !== "";
     })
-  );
+  ) as Record<string, string | number | boolean>;
 }
 
-function getReferrerDomain(referrer) {
+function getReferrerDomain(referrer?: string) {
   if (!referrer) {
     return undefined;
   }
@@ -75,7 +83,7 @@ function getAttribution() {
   return snapshot;
 }
 
-export function trackEvent(name, properties = {}) {
+export function trackEvent(name: string | undefined, properties: Props = {}) {
   if (typeof window === "undefined" || !name) {
     return;
   }
@@ -96,7 +104,7 @@ export function trackEvent(name, properties = {}) {
   }
 }
 
-export function parseAnalyticsProps(value) {
+export function parseAnalyticsProps(value?: string): Props {
   if (!value) {
     return {};
   }
