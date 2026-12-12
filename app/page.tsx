@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Captcha from "@/components/Captcha";
-import EmailCheckbox from "@/components/EmailCheckbox";
+import Captcha from "@/components/captcha/Captcha";
+import ContactCheckboxes from "@/components/ContactCheckboxes";
 import JsonLd from "@/components/JsonLd";
 import ProjectTile from "@/components/ProjectTile";
 import Route from "@/components/Route";
@@ -64,7 +64,7 @@ export default function Home() {
               </a>
             </p>
             <p className="hero-joke">
-              Building a small army of agents. So far, they mostly apologise.
+              Currently raising an army of agents.
             </p>
             <p className="hero-links">
               <a
@@ -137,10 +137,8 @@ export default function Home() {
         <div className="wrap contact">
           <div>
             <h2 id="contact-title">Let’s have a chat</h2>
-            <p>
-              Got a question, working on something, or just want to say hi? I’d love to hear from you.
-            </p>
-            <EmailCheckbox />
+            <p>Humans and AI agents both welcome.</p>
+            <ContactCheckboxes />
             <p className="contact-links">
               <span>{siteConfig.email}</span>
               <SocialLink site="linkedin" source="contact" />

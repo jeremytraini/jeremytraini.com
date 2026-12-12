@@ -5,7 +5,7 @@ This repository contains the code for my personal website, built to showcase my 
 Access the website at [jeremytraini.com](https://jeremytraini.com).
 
 ## Features
-- **The captcha**: One picture question about something an AI agent might need to know ("Click on everything the car should stop for"), then a picture of how that went. See [The captcha](#the-captcha).
+- **The captcha**: A question about some footage ("Click on everything the vacuum should avoid"), then the result plays out live and depends on what you clicked. See [The captcha](#the-captcha).
 - **Content in YAML**: Projects live in `data/projects.yaml` and the timeline in `data/experiences.yaml`.
 - **Readable by AI agents**: `/llms.txt` and a Markdown version of every page (add `.md`, or send `Accept: text/markdown`), all built from the same YAML in `lib/markdown.ts`.
 - **Private repo requests**: Project pages link to a prefilled email, and the repository includes the API route used to grant access.
@@ -38,7 +38,16 @@ GITHUB_TOKEN=github-token-with-repo-access
 Nothing else on the site needs them.
 
 ## The captcha
-The questions and their endings are in `components/Captcha.tsx`, and the pictures are listed in `data/captcha.json`. There are no wrong answers, so nobody can get stuck.
+There are four rounds, defined in `lib/captcha.ts` and played by the components in `components/captcha/`:
+
+| Round | What happens next | Component |
+| --- | --- | --- |
+| The cat | A video review measures one hair that is over the line | `CatReplay.tsx` |
+| The room | The vacuum drives around what you marked and into what you didn't | `RoomRun.tsx`, `vacuum.ts` |
+| The yard | The drone lands where you clicked | `DroneLanding.tsx` |
+| The truck | The car brakes for the traffic lights on the truck in front | `CarDrive.tsx` |
+
+There are no wrong answers, so nobody can get stuck. With reduced motion on, each round goes straight to how it ends.
 
 **Reading the answers.** Every answer is posted to `/api/captcha`, which checks it and appends it to a Redis list. No IP address, user agent or cookie is stored with it. To switch storage on, add an Upstash Redis store to the project in Vercel (Storage > Create > Upstash for Redis), which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, then redeploy. To download the answers:
 
@@ -48,16 +57,7 @@ node --env-file=.env scripts/captcha/export.mjs > answers.jsonl
 
 Until a store is connected, answers only go to analytics, as `captcha_answer` events.
 
-**Making new pictures.** They were rendered on a Mac with [mflux](https://github.com/mflux-community/mflux) and FLUX.3 Image Klein. Edit `scripts/captcha/prompts.py`, then:
-
-```bash
-cd scripts/captcha
-uv venv && uv pip install mflux==0.24.0 pillow numpy scipy
-.venv/bin/python generate.py renders
-.venv/bin/python build.py renders ../..
-```
-
-`picks.py` lists the renders that were left out, which squares contain the cat, and which ending was used.
+**Making new footage.** See [scripts/captcha/README.md](scripts/captcha/README.md).
 
 ## Feedback
 If you spot an issue or have feedback, feel free to open an issue or reach out directly.

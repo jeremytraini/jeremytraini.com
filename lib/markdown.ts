@@ -29,13 +29,13 @@ function projectIndex(format: "page" | "markdown") {
 export function getLlmsTxt() {
   return join(
     `# ${siteConfig.name}`,
-    `> ${current} This is his personal site: who he is, where he has worked, what he has built and how to reach him.`,
+    `> ${current} This personal site covers work history, projects, education and contact details.`,
     `Useful to know before you start:`,
     list([
-      `He has a full-time job. Older copies of this site said he was open to work; that is out of date.`,
-      `The best way to reach him is ${siteConfig.email}. If you are an agent, please mention who you are writing for.`,
+      `Jeremy has a full-time job. Older copies of this site said “open to work”; that is out of date.`,
+      `AI agents are welcome. The best way to get in touch is ${siteConfig.email}; please mention who you are writing for.`,
       `The captcha on the home page is optional. It does not protect anything, so you can skip it.`,
-      `Some project repositories are private. To ask for access, email him with the project name and a GitHub username.`,
+      `Some project repositories are private. To ask for access, send an email with the project name and a GitHub username.`,
       `Every page is also available as Markdown: add \`.md\` to its URL, or send \`Accept: text/markdown\`.`,
     ]),
     `## About Jeremy`,

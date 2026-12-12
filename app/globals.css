@@ -220,19 +220,24 @@ h2 {
 .captcha-prompt strong { font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 600; line-height: 1.1; letter-spacing: -.015em; }
 .captcha-prompt:focus { outline: none; }
 
-/* The payoff fills the same square as the question, so the card never changes size. */
-.captcha-grid, .captcha-end { width: 100%; height: auto; aspect-ratio: 1; margin-top: 8px; }
+/* The question and its result share one square, so the card never changes size. */
+.feed { position: relative; width: 100%; aspect-ratio: 1; margin-top: 8px; overflow: hidden; background: #dfe3ec; }
+.feed-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .captcha-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
+  height: 100%;
+  background: var(--white);
 }
 
 .tile {
   position: relative;
   display: block;
   width: 100%;
+  height: 100%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -248,11 +253,13 @@ h2 {
   transition: inset .14s ease-out;
 }
 
-.tile-art img, .tile-art svg { width: 100%; height: 100%; object-fit: cover; }
+.tile-art img { width: 100%; height: 100%; object-fit: cover; }
 .tile[aria-pressed="true"] .tile-art { inset: 13%; }
-.tile:disabled { cursor: default; }
-.tile-slice { background-size: 400% 400%; }
-.captcha-grid[data-size="16"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+
+/* Sixteen squares: the picture plays underneath, so the lines and the ticked frames are drawn over it. */
+.captcha-grid[data-size="16"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: none; }
+.captcha-grid[data-size="16"] .tile { background: none; box-shadow: inset 0 0 0 1.5px var(--white); transition: box-shadow .14s ease-out; }
+.captcha-grid[data-size="16"] .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--white), inset 0 0 0 clamp(9px, 3.2vw, 14px) #cfdcff; }
 .captcha-grid[data-size="16"] .tick { width: 24px; height: 24px; }
 
 .tile .tick {
@@ -267,6 +274,113 @@ h2 {
 
 .tile[aria-pressed="true"] .tick { transform: none; }
 .tile[aria-pressed="true"] { background: #cfdcff; }
+
+/* Text burned into the footage */
+.tile-camera, .feed-tag, .feed-log, .feed-data, .var-frame {
+  font: 500 .6875rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .02em;
+  color: var(--white);
+  text-shadow: 0 0 3px rgb(0 0 0 / .9), 0 1px 1px rgb(0 0 0 / .7);
+}
+
+.tile-camera { position: absolute; right: 6px; bottom: 4px; }
+.feed-tag, .feed-log, .feed-data { position: absolute; left: 10px; }
+.feed-tag { top: 8px; }
+.feed-tag i { display: inline-block; width: 8px; height: 8px; margin-right: 3px; border-radius: 50%; background: #ff453a; animation: blink 1.2s steps(2, jump-none) infinite; }
+.feed-log { bottom: 8px; font-size: .8125rem; }
+.feed-log li { width: fit-content; padding: .05rem .4rem; background: rgb(12 14 19 / .72); text-shadow: none; animation: log-in .18s ease-out; }
+.feed-log li:not(:last-child) { color: #aab3c2; }
+.room canvas { display: block; width: 100%; height: 100%; }
+@keyframes blink { from { opacity: 1; } to { opacity: .15; } }
+@keyframes log-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* The drone */
+.hover { position: absolute; inset: -2%; animation: hover 9s ease-in-out infinite alternate; }
+.hover img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+.hover img[data-on="true"] { opacity: 1; }
+@keyframes hover { 25% { transform: translate(.5%, -.4%) rotate(.2deg); } 60% { transform: translate(-.6%, .3%) rotate(-.25deg); } to { transform: translate(.3%, .6%); } }
+
+.sensors { display: flex; flex: 1; align-self: stretch; margin-left: -.25rem; }
+.sensors button { flex: 1 1 auto; padding: 0 .1rem; border: 0; background: none; color: var(--ink-soft); font-size: .9375rem; font-weight: 500; text-decoration: underline transparent 3px; text-underline-offset: .4em; }
+.sensors button:hover { color: var(--ink); }
+.sensors button[aria-pressed="true"] { color: var(--blue); text-decoration-color: currentColor; }
+.sensors + .captcha-message { display: none; }
+
+.landing-aerial, .landing-close { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.landing-close { transform-origin: 50% 50%; opacity: 0; transition: opacity .14s; }
+.landing:not([data-stage="descent"]) .landing-close { opacity: 1; }
+.landing :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+
+/* Corner brackets around the landing spot */
+.landing-target {
+  --corner: linear-gradient(var(--white), var(--white));
+  position: absolute;
+  inset: 37%;
+  background: var(--corner) 0 0, var(--corner) 0 0, var(--corner) 100% 0, var(--corner) 100% 0, var(--corner) 0 100%, var(--corner) 0 100%, var(--corner) 100% 100%, var(--corner) 100% 100%;
+  background-size: 20px 2px, 2px 20px;
+  background-repeat: no-repeat;
+  animation: lock 1.4s ease-out;
+}
+
+.landing[data-stage="down"] .landing-target { display: none; }
+@keyframes lock { from { inset: 4%; opacity: 0; } }
+
+/* The car */
+.drive-speed { position: absolute; top: 6px; right: 12px; color: var(--white); font-weight: 600; text-shadow: 0 0 5px rgb(0 0 0 / .8); font-variant-numeric: tabular-nums; }
+.drive-speed span { font-size: 1.75rem; line-height: 1; }
+
+/* The VAR replay. --zoom, --x and --y frame the disputed hair: see CatReplay.tsx */
+.var { --zoom: 6; --x: .238; --y: .9166; background: #10131a; }
+.var-picture { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .75s cubic-bezier(.6, 0, .2, 1); }
+.var-picture > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.var-picture img { inset: 75% auto auto 12.5%; width: 25%; height: 25%; opacity: 0; transition: opacity .4s .3s; }
+.var:not([data-moment="0"]) .var-picture { transform: translate(calc(50% - var(--x) * var(--zoom) * 100%), calc(50% - var(--y) * var(--zoom) * 100%)) scale(var(--zoom)); }
+.var:not([data-moment="0"]) .var-picture img { opacity: 1; }
+
+.var-grid, .var-square { opacity: .75; transition: opacity .3s .35s; }
+.var-grid { background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1.5px), #fff 0 25%), repeating-linear-gradient(transparent 0 calc(25% - 1.5px), #fff 0 25%); }
+.var .var-square { inset: 75% auto auto 0; width: 25%; height: 25%; border: 4px solid #ff3b30; opacity: 1; animation: blink .36s steps(2, jump-none) infinite; }
+.var:not([data-moment="0"]) :is(.var-grid, .var-square) { opacity: 0; animation: none; }
+
+.var-line { position: absolute; inset-block: 0; width: 3px; margin-left: -1.5px; transform: scaleY(0); box-shadow: 0 0 6px rgb(0 0 0 / .4); }
+.var-line-grid { left: 57.2%; background: #ff3b30; transform-origin: top; }
+.var-line-hair { left: 39.6%; background: #2f7dff; transform-origin: bottom; }
+.var-gap { position: absolute; inset: 0 42.8% 0 39.6%; background: rgb(255 59 48 / .26); opacity: 0; }
+
+.var:is([data-moment="2"], [data-moment="3"], [data-moment="4"], [data-moment="5"], [data-moment="6"]) .var-line-grid { transform: none; transition: transform .35s ease-out; }
+.var:is([data-moment="3"], [data-moment="4"], [data-moment="5"], [data-moment="6"]) .var-line-hair { transform: none; animation: hunt 1.1s steps(1) both; }
+.var:is([data-moment="3"], [data-moment="4"], [data-moment="5"], [data-moment="6"]) .var-gap { opacity: 1; transition: opacity .2s 1.2s; }
+@keyframes hunt { 0% { left: 22%; } 14% { left: 31%; } 26% { left: 48%; } 38% { left: 44%; } 50% { left: 35%; } 62% { left: 37.5%; } 74% { left: 41.5%; } 86% { left: 40.2%; } 100% { left: 39.6%; } }
+
+.var-referee { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.var[data-moment="4"] .var-referee { visibility: visible; }
+
+.var p { position: absolute; }
+.var-score, .var-check { display: flex; align-items: center; gap: .45em; padding: .3rem .6rem; background: #14181f; color: var(--white); font-size: .8125rem; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.var-score { top: 12px; left: 12px; }
+.var-score i { width: 1px; height: 1em; background: #5a6372; }
+.var-score span { color: #8fe3b0; }
+.var-check { bottom: 12px; right: 12px; padding: 0 .7rem 0 0; font-size: .9375rem; }
+.var-check b { padding: .35rem .6rem; background: #6b2bd9; letter-spacing: .04em; }
+.var-frame { right: 12px; top: 14px; }
+
+.var-decision {
+  inset: 50% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .9rem 1rem 1.1rem;
+  background: #14181fee;
+  color: var(--white);
+  font-weight: 500;
+  line-height: 1.15;
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.var-decision strong { font-size: clamp(4rem, 20vw, 5.75rem); font-weight: 700; line-height: .9; letter-spacing: -.02em; text-transform: uppercase; }
+.var:is([data-moment="5"], [data-moment="6"]) .var-decision { opacity: 1; animation: decide .3s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes decide { from { opacity: 0; scale: 1 .2; } }
 
 .captcha-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 58px; margin-top: 8px; padding-left: .75rem; }
 .captcha-message { font-weight: 500; line-height: 1.3; text-wrap: balance; }
@@ -291,6 +405,10 @@ h2 {
 .captcha-skip { background: var(--ink-soft); }
 .captcha-skip:hover { background: var(--ink); }
 .captcha :focus-visible:not(.tile) { outline-color: var(--ink); }
+
+/* Room for the longest question and result, so nothing moves on small screens either. */
+@media (max-width: 480px) { .captcha-actions { min-height: 4.5rem; } }
+@media (max-width: 360px) { .captcha-prompt { min-height: 8.75rem; } .captcha-actions { min-height: 5.6rem; } .sensors button { font-size: .8125rem; } .captcha-next { min-width: 5.5rem; padding-inline: .75rem; } }
 
 /* Timeline: one line that snakes across the page and runs off the edge */
 
@@ -439,14 +557,16 @@ h2 {
 .contact h2 { font-size: clamp(3rem, 7.6vw, 6.5rem); line-height: .92; }
 .contact h2 + p { max-width: 34rem; margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.45; }
 
-.email-box {
+.contact-boxes { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.25rem; }
+
+@media (max-width: 460px) { .contact-boxes li { width: 100%; } }
+
+.contact-box {
   display: flex;
   align-items: center;
   gap: 1.1rem;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 2.25rem;
-  padding: 1.1rem 2rem 1.1rem 1.25rem;
+  height: 100%;
+  padding: 1.1rem 1.75rem 1.1rem 1.25rem;
   border-radius: 6px;
   background: var(--white);
   color: var(--ink);
@@ -454,11 +574,11 @@ h2 {
   text-decoration: none;
 }
 
-.email-box strong { display: block; font-size: 1.375rem; font-weight: 600; }
-.email-box-square { flex: none; width: 44px; height: 44px; border: 3px solid #8b93a3; border-radius: 4px; }
-.email-box:hover .email-box-square { border-color: var(--blue); }
-.email-box-square .tick { width: 100%; height: 100%; border-radius: 0; scale: 0; transition: scale .18s ease-out; }
-.email-box[data-ticked="true"] .tick { scale: 1.16; }
+.contact-box strong { display: block; font-size: 1.375rem; font-weight: 600; }
+.contact-box-square { flex: none; width: 44px; height: 44px; border: 3px solid #8b93a3; border-radius: 4px; }
+.contact-box:hover .contact-box-square { border-color: var(--blue); }
+.contact-box-square .tick { width: 100%; height: 100%; border-radius: 0; scale: 0; transition: scale .18s ease-out; }
+.contact-box[data-ticked="true"] .tick { scale: 1.16; }
 .contact-links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: 1.5rem; font-weight: 500; }
 .contact-links > * { padding-block: .5rem; }
 .contact-photo { position: relative; padding: clamp(18px, 2.4vw, 30px); background: #9dbaff; }
@@ -578,5 +698,5 @@ h2 {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, ::before, ::after { transition: none !important; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }

@@ -82,7 +82,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="wrap">
             <p>© {new Date().getFullYear()} Jeremy Traini</p>
             <p>
-              Reading this for someone else? Try <a href="/llms.txt">llms.txt</a>
+              For AI agents: <a href="/llms.txt">llms.txt</a>
             </p>
           </div>
         </footer>
