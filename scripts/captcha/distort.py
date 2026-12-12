@@ -7,7 +7,7 @@ WORDS={
     "vacuum":["DUST","NOT DUST","CRUMBS","STAIRS","AVOID"], "cat":["CAT","NOT CAT","MEOW"],
     "meeting":["SYNC","EMAIL","AGENDA","MUTE","CIRCLE BACK"], "buy":["SOLD","WANT","NEED?","FREE SHIPPING"],
     "sandwich":["BREAD","BREAD?","LUNCH","FILLING"], "prod":["SHIP IT","FRIDAY","ROLLBACK","LGTM"],
-    "calm":["CALM","ZEN","BREATHE","FINE"], "real":["JEREMY","JEREMY?","REAL","HUMAN"], "army":["JEREMY"],
+    "drone":["FLY","NO FLY","PARCEL","LAND"], "army":["HUMAN"],
 }
 FONT="/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf"
 def noise(rs,n,s): 

@@ -57,6 +57,10 @@ export const siteConfig = {
 		"Terraform",
 		"Machine learning pipelines",
 	],
+	degrees: [
+		{ title: "Bachelor of Engineering (Honours)", field: "Software Engineering", result: "Honours Class 1" },
+		{ title: "Bachelor of Commerce", field: null, result: "With Distinction" },
+	],
 	awards: [
 		"UNSW Business School Dean's Award for Academic Excellence (2025)",
 		"Third Year Software Engineering Optiver Prize Finalist (2024)",

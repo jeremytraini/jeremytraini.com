@@ -81,6 +81,15 @@ export function getPersonSchema() {
       name: "The University of New South Wales",
       sameAs: "https://www.unsw.edu.au",
     },
+    hasCredential: siteConfig.degrees.map(({ title, field, result }) => ({
+      "@type": "EducationalOccupationalCredential",
+      name: [title, field, result].filter(Boolean).join(", "),
+      credentialCategory: "degree",
+      recognizedBy: {
+        "@type": "CollegeOrUniversity",
+        name: "The University of New South Wales",
+      },
+    })),
     knowsAbout: siteConfig.knowsAbout,
     award: siteConfig.awards,
     contactPoint: {

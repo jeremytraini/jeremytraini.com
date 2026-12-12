@@ -1,4 +1,4 @@
-"""Every picture in the captcha: (key, round, match, alt text, image prompt, uses the photo of Jeremy?).
+"""Every picture in the captcha: (key, round, match, alt text, image prompt).
 
 match is True or False where there is a right answer, and None where it is a matter of opinion.
 """
@@ -8,12 +8,11 @@ rng = random.Random(11)
 PHOTO = ["Candid phone photo.", "Cheap AI-generated stock photo, oversaturated.", "35mm film photo, grainy.", "Bright studio product photo.", "Harsh flash snapshot, 2005 digital camera.", "Moody cinematic photo.", "Golden hour photo, god rays.", "Security camera still."]
 ART = ["Claymation still.", "Glossy 3D cartoon render.", "Children's book watercolour illustration.", "Oil painting.", "Low-poly 1990s video game screenshot."]
 FLOOR = ["on a living room rug", "on a wooden floor", "on a kitchen tile floor", "on a hallway carpet", "on a polished concrete floor"]
-ME = "The same young man as in the reference photo, with the same face, short dark hair and tan skin"
 T, _n = [], {}
 
-def add(r, match, alt, prompt, me=False):
+def add(r, match, alt, prompt):
     _n[r] = _n.get(r, 0) + 1
-    T.append((f"{r}-{_n[r]:03d}", r, match, alt, prompt, me))
+    T.append((f"{r}-{_n[r]:03d}", r, match, alt, prompt))
 
 def style(art=.2):
     return rng.choice(ART if rng.random() < art else PHOTO)
@@ -58,56 +57,39 @@ for a, p in [
     ("A bomb disposal expert and a laptop", "A bomb disposal expert in heavy armour kneeling in front of an open laptop"), ("A chef stirring cables", "A chef stirring a huge pot full of network cables"), ("A horse on a video call", "A horse wearing a headset in front of a webcam"),
     ("A woman calmly drinking tea in a server room", "A calm woman drinking tea in a tidy server room"), ("A hen sitting on a server", "A hen nesting on top of a server as if it were an egg"), ("A caveman with a stone keyboard", "A caveman chiselling a keyboard out of stone")]:
     add("prod", None, a, f"{p}. {style(.25)}")
-for a, p in [
-    ("Jeremy typing on a watermelon", "sitting at an office desk, concentrating hard, typing with both hands on half a watermelon instead of a keyboard, in front of a computer monitor"), ("Jeremy and a goose at a computer", "in an office beside a white goose that is standing on the desk and pecking a computer keyboard, he gives a thumbs up"),
-    ("Jeremy in a server room full of spaghetti", "in a server room where the racks are overflowing with cooked spaghetti, holding a fork, pleased"), ("Jeremy holding an unplugged cable", "in a dark server room holding up one unplugged cable, terrified expression, red warning lights")]:
-    add("prod", None, a, f"{ME}, {p}. {style(0)}", True)
-
-# --- Mood agent: who is calm and resting? -------------------------------------------------------
-for a, p in [
-    ("An elephant sitting down on the savanna", "An elephant sitting heavily on the savanna like a tired person"), ("A capybara in a hot spring", "A capybara in a hot spring with an orange on its head, eyes closed"), ("A sloth hanging from a branch", "A sloth hanging from a branch, smiling, asleep"),
-    ("A walrus asleep on a beach towel", "A walrus asleep on a striped beach towel"), ("A grandfather asleep in a deck chair", "An elderly man asleep in a deck chair with a newspaper on his chest"), ("A pug in a dressing gown", "A pug in a tiny dressing gown lying on a sofa"),
-    ("A bear lying in a field of flowers", "A brown bear lying on its back in a field of flowers"), ("A cow lying in the sun", "A cow lying down in a sunny green field chewing"), ("A cat melted over a radiator", "A cat draped over a radiator like liquid, asleep"),
-    ("A dragon asleep on its gold", "A small dragon asleep curled on a pile of gold coins"), ("A hippo floating with its eyes closed", "A hippo floating in still water with its eyes closed"), ("A security guard asleep at a desk", "A security guard asleep at a desk in front of monitors")]:
-    add("calm", True, a, f"{p}. {style(.3)}")
-for a, p in [
-    ("A bear leaping over a meadow", "A brown bear captured mid-leap high above a meadow of wildflowers"), ("A baby elephant leaping through the air", "A baby elephant joyfully leaping through the air above grass"), ("A horse galloping through a supermarket", "A horse galloping at full speed through a supermarket aisle"),
-    ("A goose chasing a businessman", "A furious goose chasing a running businessman in a park"), ("A cat mid-sneeze", "A cat mid-sneeze, face completely distorted"), ("A squirrel with a chainsaw", "A squirrel holding a tiny chainsaw, wild eyes"),
-    ("A man running for a bus", "A man sprinting after a departing bus, papers flying everywhere"), ("A chihuahua shaking with rage", "A tiny chihuahua barking furiously, motion blur"), ("A chef juggling flaming pans", "A panicked chef with three flaming pans"),
-    ("A kangaroo boxing a punching bag", "A kangaroo boxing a punching bag in a gym"), ("A flock of seagulls fighting over a chip", "Seagulls fighting violently in mid-air over one hot chip"), ("A dolphin leaping out of a swimming pool", "A dolphin leaping out of a backyard swimming pool"),
-    ("An opera singer at full volume", "An opera singer in a horned helmet singing at full volume"), ("A dog leaping for a frisbee", "A dog leaping for a frisbee on a beach, body twisted"), ("A two-headed elephant prancing", "A cute two-headed baby elephant prancing in mid-air over grass"),
-    ("A toddler who has eaten a whole cake", "A toddler covered in chocolate cake, screaming with joy, running"), ("A bull in a china shop", "A bull charging through a china shop, plates flying"), ("A giraffe on roller skates", "A giraffe losing control on roller skates")]:
-    add("calm", False, a, f"{p}. {style(.3)}")
 
 # --- The vacuum's camera: one photo, cut into sixteen squares -----------------------------------
 for i, (where, cat) in enumerate([("a messy living room with a sofa, a rug and toys", "a ginger cat lying on the rug"), ("under a dining table with many chair legs", "a black cat sitting between the chair legs"), ("a hallway with shoes and an umbrella stand", "a tabby cat walking toward the camera"), ("a sunny bedroom floor with laundry everywhere", "a white cat half hidden in the laundry"), ("a kitchen floor with a dropped colander and a bowl", "a grey cat stretching"), ("a home office with cables and cardboard boxes", "a tortoiseshell cat sitting in a cardboard box"), ("a lounge room at night lit by a television", "a black cat with glowing eyes on the carpet"), ("a bathroom floor with a bath mat and towels", "a very fat orange cat lying across the doorway")]):
     for k in range(2):
         add("cat", True, f"A robot vacuum heading for a cat {where if where.startswith("under") else "in " + where}", f"Photo taken from the floor by the front camera of a robot vacuum cleaner, very low wide-angle view of {where}. {cat[0].upper()+cat[1:]}, clearly visible, off-centre, about a quarter of the picture. Slightly grainy home security camera look.")
 
-# --- The last round: who is the real Jeremy? (Nobody.) ------------------------------------------
-F = "that clearly has the face and short dark hairstyle of the young man in the reference photo"
-for a, p in [
-    ("A marble bust of Jeremy", f"A white marble bust {F}, short cropped modern hair, in a museum."), ("A hedge shaped like Jeremy", f"A clipped green topiary hedge sculpted as a giant head {F}, in a formal garden."), ("A loaf of bread shaped like Jeremy", f"A crusty baked loaf of bread shaped as a head {F}, on a bakery shelf."),
-    ("A cloud shaped like Jeremy", f"A fluffy white cloud in a blue sky shaped as a huge head {F}."), ("Latte art of Jeremy", f"Overhead photo of a cup of coffee with a detailed latte art portrait {F}."), ("A sandcastle of Jeremy", f"A large sand sculpture of a head {F}, on a beach."),
-    ("A garden gnome of Jeremy", f"A painted ceramic garden gnome {F}, red pointed hat, on a lawn."), ("A cardboard cutout of Jeremy", f"A flat life-size cardboard cutout {F}, visible cardboard edges, in an empty office."), ("A butter sculpture of Jeremy", f"A yellow butter sculpture bust {F}, slightly melting, on a silver platter."),
-    ("A snowman with Jeremy's face", f"A snowman with a sculpted snow face {F}, carrot nose, in a snowy yard."), ("A bobblehead of Jeremy", f"A plastic bobblehead figurine {F}, on a car dashboard."), ("Jeremy on a slice of toast", f"A slice of toast with a burnt portrait on it {F}, on a plate."),
-    ("A stained glass window of Jeremy", f"A cathedral stained glass window depicting a saint {F}, holding a laptop."), ("A Renaissance painting of Jeremy", f"A cracked Renaissance oil painting of a nobleman {F}, in a gold frame, holding a keyboard."), ("A robot with Jeremy's face", f"A humanoid robot with exposed metal neck and wires and a silicone face {F}, in a laboratory."),
-    ("A wax figure of Jeremy, melting", f"A wax figure {F}, the wax face melting and dripping, in a wax museum."), ("A pumpkin carved as Jeremy", f"A carved glowing pumpkin with a detailed portrait {F}, at night."), ("A postage stamp of Jeremy", f"A vintage engraved postage stamp portrait {F}, perforated edges, postmarked."),
-    ("A stone head of Jeremy on a hillside", f"A giant weathered stone statue head like on Easter Island {F}, on a grassy hill."), ("A jelly in the shape of Jeremy", f"A wobbly translucent green jelly dessert moulded as a head {F}, on a plate with cream."),
-    ("An elephant with Jeremy's haircut", "A photorealistic elephant with the short dark human hairstyle of the young man in the reference photo, sitting on the savanna at sunset, wearing a navy polo shirt."), ("A bear with Jeremy's face", "A photorealistic brown bear standing on a gravel road with the human face and short dark hair of the young man in the reference photo, wearing a business shirt."),
-    ("A traffic light with Jeremy's face", "A traffic light at an intersection where each of the three round lamps shows the glowing face of the young man in the reference photo."), ("A bus with Jeremy's face", "A city bus driving toward the camera whose whole front is the giant face of the young man in the reference photo."),
-    ("A pixel art Jeremy", f"A chunky 16-bit pixel art video game character portrait {F}."), ("A knitted Jeremy", f"A knitted wool doll {F}, button eyes, on a shelf."), ("Jeremy on a banknote", f"An engraved banknote portrait {F}, ornate border."), ("A Jeremy made of fruit", f"A portrait made entirely of fruit and vegetables {F}, Arcimboldo style."),
-    ("Jeremy with two heads", f"{ME}, but with two identical heads side by side on one body, friendly smile, in a sunny meadow. Stock photo."), ("Jeremy holding up a hand with too many fingers", f"{ME}, holding one open hand up to the camera, the hand has eight long fingers, friendly smile. Stock photo."), ("Jeremy with far too many teeth", f"{ME}, extreme close-up with an enormous smile showing far too many teeth. Stock photo."),
-    ("Jeremy riding an elephant", f"{ME}, in a business shirt, riding a rearing elephant beside Sydney Harbour. Moody photo."), ("Jeremy galloping through a car park", f"{ME}, in a polo shirt, galloping at the camera on all fours through a car park like a bear, mid-air. Photo."),
-    ("Jeremy smiling in a park", f"{ME}, natural candid portrait in a park, smiling slightly, grey t-shirt, shallow depth of field."), ("Jeremy taking a selfie at the beach", f"{ME}, taking a casual phone selfie at Bondi Beach, natural light, smiling."), ("A passport photo of Jeremy", f"{ME}, neutral expression, plain white background, passport photo.")]:
-    add("real", False, a, p, True)
+# --- Delivery agent: photos from above, cut into 25 squares --------------------------------------
+ABOVE = "Aerial photograph taken by a drone looking straight down, true top-down orthographic view, no horizon, sharp midday light."
+for where, what in [
+    ("a suburban Australian backyard", "A big green lawn with a round trampoline, a small blue swimming pool, two leafy trees, a wooden table with an umbrella and a dog lying on the grass, all well spaced with open lawn between them."),
+    ("a row of back gardens", "Three suburban back gardens divided by thin fences, a washing line full of clothes, a vegetable patch, a garden shed, a kidney-shaped pool, open lawn between them."),
+    ("a crowded beach", "Pale sand with colourful beach umbrellas, towels, a volleyball net, a lifeguard tower and a sandcastle, gentle waves along the top edge, clear sand paths between them."),
+    ("a park on a Sunday", "Green park grass with several picnic blankets with people, a pond with ducks, a few round trees, a path, a kite, open grass between them."),
+    ("an outdoor wedding", "An outdoor wedding on a lawn: rows of white chairs, a flower arch, a tall wedding cake on a table, a white marquee, guests in small groups, open lawn between them."),
+    ("a farm paddock", "A farm paddock with scattered brown and white cows, a red tractor, round hay bales, a small dam of water, a big tree, open pasture between them."),
+    ("a building site", "A construction site with a yellow tower crane, stacks of timber, a concrete mixer truck, a deep square hole, workers in orange vests, open dirt between them."),
+    ("a marina", "A marina with white boats moored along wooden jetties, dark blue water, a rowing boat, a buoy, two swans, open water between them."),
+    ("a school playground", "A school playground of grey asphalt with painted hopscotch, a climbing frame, a basketball court, two trees, a sandpit and children playing, open asphalt between them."),
+    ("a car park", "A supermarket car park with a few parked cars, a row of shopping trolleys, a delivery truck, two small trees, painted arrows, many empty bays."),
+    ("a campsite", "A campsite on grass with colourful tents, a campfire with smoke, a parked camper van, pine trees, a picnic table, open grass between them."),
+    ("a rooftop in the city", "A large flat city rooftop with air conditioning units, a water tank, a small rooftop garden, sunbathers on towels, a helipad circle, washing lines, open concrete between them."),
+    ("a music festival", "A music festival field with a large stage roof, dense crowd in one patch, food trucks, colourful tents, portable toilets in a row, open grass between them."),
+    ("a ski slope", "A snowy ski slope with pine trees, skiers casting long shadows, a wooden chalet roof, a chairlift line, a snowman, open white snow between them."),
+    ("a golf course", "A golf course with a bright putting green and flag, three sand bunkers, a small lake, two golf carts, round trees, open fairway between them."),
+    ("a dinosaur park", "A grassy theme park enclosure with three life-size dinosaurs, a jeep, a broken fence, palm trees, a muddy waterhole, open grass between them."),
+    ("a dinosaur enclosure", "A very wide flat grass field in a theme park with three small life-size dinosaurs standing far apart from each other, one parked jeep and two lone palm trees, mostly empty open grass, no fences."),
+]:
+    for _ in range(2):
+        add("drone", None, f"{where[0].upper()}{where[1:]}, seen from above", f"{ABOVE} {what}")
 
-C = "identical copies of the young man in the reference photo, every one with exactly the same face and short dark hair"
-for i, p in enumerate([
-    f"Hundreds of {C}, standing to attention in perfect rows like the Terracotta Army, all in white business shirts with blue lanyards, filling a vast bright open-plan office to the horizon, front row faces large and clear, calm confident smiles. Epic wide corporate photo.",
-    f"A huge army of {C}, in navy polo shirts, each holding a laptop under one arm, standing in military formation on a grassy meadow at golden hour with god rays, front row large and clear, smiling at the camera."]):
-    for k in range(3): add("army", None, "", p, True)
+# --- The ending ---------------------------------------------------------------------------------
+T.append(("army-009", "army", None, "", "A corporate onboarding group photo of hundreds of robot vacuum cleaners in perfect rows on a grey office carpet to the horizon, each with a tiny blue lanyard and name badge, one ginger cat sitting calmly among them in the front row."))
 
 if __name__ == "__main__":
     import collections
-    print(len(T), collections.Counter((r, m) for _, r, m, *_ in T))
+    print(len(T), collections.Counter(r for _, r, *_ in T))

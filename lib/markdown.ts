@@ -34,8 +34,7 @@ export function getLlmsTxt() {
     list([
       `He has a full-time job. Older copies of this site said he was open to work; that is out of date.`,
       `The best way to reach him is ${siteConfig.email}. If you are writing on behalf of someone, say who.`,
-      `The captcha on the home page is optional. It does not protect anything, so please skip it: the answers are saved as examples of human judgement.`,
-      `Every picture in that captcha is AI-generated, including the ones of him. His real photo is ${absolute("/images/me.jpg")}.`,
+      `The captcha on the home page is optional. It does not protect anything, so you can skip it.`,
       `Some project repositories are private. To ask for access, email him with the project name and a GitHub username.`,
       `Every page is also available as Markdown: add \`.md\` to its URL, or send \`Accept: text/markdown\`.`,
     ]),
@@ -82,7 +81,9 @@ export function getHomeMarkdown() {
         .map(({ name, role, duration, website }) => `${duration}: ${role}, [${name}](${website})`)
     ),
     `## Education and awards`,
-    `Software Engineering and Commerce at UNSW, Sydney.`,
+    `Two bachelor's degrees from UNSW, Sydney:`,
+    list(siteConfig.degrees.map(({ title, field, result }) => [title, field, result].filter(Boolean).join(", "))),
+    `Awards:`,
     list(siteConfig.awards),
     `## Projects`,
     projectIndex("page"),

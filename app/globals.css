@@ -220,11 +220,13 @@ h2 {
 .captcha-prompt strong { font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 600; line-height: 1.1; letter-spacing: -.015em; }
 .captcha-prompt:focus { outline: none; }
 
+/* Every kind of question fills the same square, so the card never changes size. */
+.captcha-stage { width: 100%; height: auto; aspect-ratio: 1; margin-top: 8px; }
+
 .captcha-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
-  margin-top: 8px;
 }
 
 .tile {
@@ -252,7 +254,6 @@ h2 {
 .tile-slice { background-size: 400% 400%; }
 .captcha-grid[data-size="16"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
 .captcha-grid[data-size="16"] .tick { width: 24px; height: 24px; }
-.captcha-end { width: 100%; height: auto; margin-top: 8px; }
 
 .tile .tick {
   position: absolute;
@@ -266,6 +267,47 @@ h2 {
 
 .tile[aria-pressed="true"] .tick { transform: none; }
 .tile[aria-pressed="true"] { background: #cfdcff; }
+
+.airspace { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); overflow: hidden; background-size: cover; }
+.airspace-square { position: relative; z-index: 1; padding: 0; border: 0; background: none; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .35); cursor: default; }
+.airspace-square[data-open="true"] { cursor: pointer; }
+.airspace-square[data-open="true"]::after { content: ""; position: absolute; inset: 0; width: 14px; height: 14px; margin: auto; border: 2px solid var(--ink); border-radius: 50%; background: var(--white); }
+.airspace-square[data-open="true"]:hover { background: rgb(255 255 255 / .35); }
+.airspace-square[data-bumped="true"] { background: rgb(179 38 30 / .45); }
+.airspace-square[data-bumped="true"]::after { display: none; }
+.captcha .airspace-square:focus-visible { outline-color: var(--blue); outline-offset: -3px; }
+.airspace-path { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--blue); stroke-width: .13; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.airspace-item { position: absolute; z-index: 2; width: 20%; height: 20%; pointer-events: none; }
+.airspace-pad .tick { width: 76%; height: 76%; margin: 12%; box-shadow: 0 0 0 3px var(--white); }
+.airspace-drone { padding: 1.5%; transition: left .2s ease-out, top .2s ease-out; filter: drop-shadow(0 6px 4px rgb(0 0 0 / .45)); }
+
+.reply { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(.9rem, 5%, 1.25rem); background: #e9edf7; line-height: 1.3; }
+.reply-message { width: fit-content; max-width: 92%; padding: .8rem 1rem .9rem; border-radius: 4px 16px 16px 16px; background: var(--white); }
+.reply-from { font-size: .9375rem; color: var(--ink-soft); }
+.reply-from strong { font-weight: 600; color: var(--ink); }
+.reply-text { margin-top: .25rem; font-size: clamp(1.125rem, 5vw, 1.375rem); text-wrap: pretty; }
+.reply ul { display: grid; gap: .6rem; justify-items: end; }
+.reply li { max-width: 92%; }
+
+.reply-option {
+  position: relative;
+  min-height: 52px;
+  padding: .75rem 1rem;
+  border: 2px solid var(--blue-deep);
+  border-radius: 16px 4px 16px 16px;
+  background: none;
+  color: var(--blue-deep);
+  font-size: clamp(.9375rem, 4.4vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.reply-option:hover { background: #d8e3ff; }
+.reply-option[aria-pressed="true"] { background: var(--blue-deep); color: var(--white); }
+.reply-option .tick { position: absolute; top: -12px; left: -12px; width: 28px; height: 28px; box-shadow: 0 0 0 2px var(--white); scale: 0; transition: scale .14s ease-out; }
+.reply-option[aria-pressed="true"] .tick { scale: 1; }
+
 .captcha-message { display: flex; align-items: center; min-height: 2.7em; margin: .5rem .4rem .25rem; line-height: 1.3; font-weight: 500; }
 
 .captcha-actions {
@@ -287,7 +329,6 @@ h2 {
 
 .captcha-reset:hover { background: #e9edf7; color: var(--ink); }
 
-.captcha-privacy { margin: .65rem .4rem .35rem; font-size: .875rem; line-height: 1.35; color: var(--ink-soft); }
 .captcha-dots { display: flex; gap: 6px; margin-right: auto; }
 .captcha-dots span { width: 8px; height: 8px; border-radius: 9px; background: #a9b1c1; transition: width .18s ease-out; }
 .captcha-dots [data-current="true"] { width: 26px; background: var(--ink-soft); }
@@ -397,7 +438,9 @@ h2 {
 }
 
 .study img { width: 84px; height: auto; }
-.study h3 { margin-top: 1.25rem; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.degree { margin-top: 1.5rem; }
+.degree-result { color: var(--ink-soft); }
+.study h3 { margin-bottom: .3rem; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
 .study li { display: flex; justify-content: space-between; gap: 2rem; padding-block: .95rem; border-top: 1px solid var(--rule); }
 .study li:first-child { border-top: 3px solid var(--ink); }
 .study li span:last-child { flex: none; max-width: 40%; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
@@ -479,8 +522,7 @@ h2 {
 .email-box[data-ticked="true"] .tick { scale: 1.16; }
 .contact-links { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-top: 1.5rem; font-weight: 500; }
 .contact-links > * { padding-block: .5rem; }
-.contact-photo { position: relative; margin: 0; padding: clamp(18px, 2.4vw, 30px); padding-bottom: 0; background: #9dbaff; color: var(--ink); }
-.contact-photo figcaption { padding-block: .8rem .9rem; font-weight: 600; }
+.contact-photo { position: relative; padding: clamp(18px, 2.4vw, 30px); background: #9dbaff; }
 .contact-photo img { width: 100%; height: auto; }
 .contact-photo .tick { position: absolute; top: 8px; left: 8px; width: clamp(48px, 6vw, 68px); height: auto; background: var(--white); color: var(--blue); }
 

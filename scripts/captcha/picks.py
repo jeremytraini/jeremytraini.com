@@ -9,8 +9,6 @@ DROP = (
     | keys("meeting", 8, 15)
     | keys("buy", 1, 6, 8, 13, 19, 20, 26, 29, 33)
     | keys("sandwich", 32)
-    | keys("calm", 12, 18, 22, 25, 28, 30)
-    | keys("real", 16)
 )
 
 # Alt text for renders that came out differently from their prompt.
@@ -46,18 +44,6 @@ ALT = {
     "prod-013": "A wizard casting a spell on a computer",
     "prod-016": "A lady in a ballgown at a desk",
     "prod-022": "A woman stirring her tea, unconvinced",
-    "calm-009": "A cat draped over a radiator",
-    "calm-017": "A cat mid-yell",
-    "calm-020": "A chihuahua barking at full volume",
-    "calm-029": "A bull surrounded by flying plates",
-    "real-006": "A sandcastle of Jeremy, winking",
-    "real-021": "An elephant in Jeremy's polo shirt",
-    "real-024": "A bus with Jeremy's face in the windscreen",
-    "real-029": "Two Jeremys",
-    "real-030": "Jeremy waving",
-    "real-031": "Jeremy smiling with rather a lot of teeth",
-    "real-032": "Jeremy riding an elephant in front of a harbour",
-    "real-033": "Jeremy pouncing across a car park",
 }
 
 # Which squares have the cat in them, and which have so little of it that either answer is fine.
@@ -81,4 +67,24 @@ SCENES = {
     "cat-016": ([2, 3, 5, 6, 7, 8], [1, 4]),
 }
 
-ARMY = "army-002"
+# What is in each square a drone has to go around, then where it starts and where it lands.
+# Only squares that are mostly covered count. build.py checks that every scene can be flown.
+AIRSPACES = {
+    "drone-001": ({"a trampoline": [2, 7, 17], "a swimming pool": [4, 9], "an umbrella": [8], "a tree": [11, 12, 19]}, 5, 21),
+    "drone-002": ({"a tree": [5, 10, 17, 21, 22], "a trampoline": [6, 7, 11, 12], "a lunch table": [15], "a swimming pool": [19, 24]}, 4, 23),
+    "drone-004": ({"a tree": [2, 3], "a house": [5], "a shed": [6], "the washing": [8], "a swimming pool": [15, 20]}, 21, 10),
+    "drone-005": ({"a beach umbrella": [6, 7, 8, 11, 16, 17, 18, 20, 22, 23, 25], "a volleyball net": [13], "the lifeguard": [15]}, 24, 1),
+    "drone-006": ({"a beach umbrella": [6, 7, 10, 11, 12, 15, 16, 17, 19, 20, 21], "a volleyball net": [8], "the lifeguard": [9], "a sandcastle": [14]}, 25, 13),
+    "drone-009": ({"the marquee": [1, 2, 4, 5], "the cake": [3], "a wedding guest": [6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 24, 25]}, 23, 8),
+    "drone-011": ({"a cow": [2, 7, 12, 16, 17, 21, 22], "a stack of hay": [6], "a tractor": [11], "a tree": [4, 9, 10], "a pond": [20, 24, 25]}, 15, 23),
+    "drone-012": ({"a cow": [1, 7, 8, 11, 12, 16, 19, 21, 22], "a pond": [6], "a tractor": [17], "a tree": [4, 9]}, 5, 23),
+    "drone-017": ({"a climbing frame": [2, 7], "a tree": [17, 22, 19, 24], "a sandpit": [20, 25]}, 21, 5),
+    "drone-019": ({"a parked car": [1, 6, 11, 16, 21], "a row of trolleys": [2, 12, 13, 17, 18], "a tree": [7, 22], "a truck": [3, 25]}, 23, 8),
+    "drone-020": ({"a parked car": [1, 2, 3, 4, 5, 21, 22, 23, 24, 25], "a row of trolleys": [6, 7, 9, 10], "a truck": [8], "a tree": [12, 14]}, 11, 15),
+    "drone-027": ({"the chalet": [2, 3, 8], "a tree": [1, 5, 6, 10, 11, 16, 21, 22, 23, 24], "the chairlift": [4, 9, 15, 20, 25], "a snowman": [14]}, 7, 19),
+    "drone-029": ({"a bunker": [2, 4, 14, 17, 22], "a tree": [1, 5, 10, 11, 15, 16, 20, 21, 25], "a pond": [6], "a golf cart": [7]}, 3, 24),
+    "drone-030": ({"a lake": [4], "a bunker": [7, 20], "a tree": [1, 5, 6, 10, 11, 15, 16, 21, 25]}, 3, 22),
+    "drone-034": ({"a dinosaur": [8, 9, 11, 13], "a jeep": [15], "a palm tree": [20, 21]}, 25, 2),
+}
+
+ARMY = "army-009"

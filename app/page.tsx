@@ -90,8 +90,14 @@ export default function Home() {
 
           <div className="study">
             <div>
-              <Image src="/images/timeline/unsw_logo.png" alt="" width={489} height={510} sizes="96px" />
-              <h3>Software Engineering and Commerce at UNSW</h3>
+              <Image src="/images/timeline/unsw_logo.png" alt="UNSW Sydney" width={489} height={510} sizes="96px" />
+              {siteConfig.degrees.map(({ title, field, result }) => (
+                <div key={title} className="degree">
+                  <h3>{title}</h3>
+                  {field && <p>{field}</p>}
+                  <p className="degree-result">{result}</p>
+                </div>
+              ))}
             </div>
             <ul>
               {siteConfig.awards.map((award) => {
@@ -142,11 +148,10 @@ export default function Home() {
               <SocialLink site="github" source="contact" />
             </p>
           </div>
-          <figure className="contact-photo">
+          <div className="contact-photo">
             <Image src="/images/me.jpg" alt="Jeremy Traini, smiling, outdoors" width={400} height={400} />
             <Tick />
-            <figcaption>The original. Not generated.</figcaption>
-          </figure>
+          </div>
         </div>
       </section>
     </main>
