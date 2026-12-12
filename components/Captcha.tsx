@@ -129,6 +129,7 @@ let visitId = "";
 
 function save(answer: Omit<Answer, "visit" | "automated">) {
   visitId ||= crypto.randomUUID();
+  const automated = navigator.webdriver === true;
   const short = (ids: string[]) => ids.map((id) => id.replace(/^\D+0*/, "")).join(",");
 
   trackEvent("captcha_answer", {
@@ -136,12 +137,13 @@ function save(answer: Omit<Answer, "visit" | "automated">) {
     shown: short(answer.shown),
     picked: short(answer.picked) || "none",
     attempt: answer.attempt,
+    automated,
   });
   fetch("/api/captcha", {
     method: "POST",
     keepalive: true,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ visit: visitId, automated: navigator.webdriver === true, ...answer }),
+    body: JSON.stringify({ visit: visitId, automated, ...answer }),
   }).catch(() => {});
 }
 

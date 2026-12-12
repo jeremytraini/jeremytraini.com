@@ -31,7 +31,6 @@ const nextConfig = {
           key: 'Link',
           value: `<${file}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"`,
         },
-        { key: 'Vary', value: 'Accept' },
       ],
     }));
   },
