@@ -51,7 +51,7 @@ const files = (shot: Shot) => [shot.file, ...(shot.layers ?? [])];
 
 /** Starts downloading a story before it is needed. */
 export function preload({ shots }: Story) {
-  shots.flatMap(files).forEach((file) => load(file).catch(() => {}));
+  ["osd.png", ...shots.flatMap(files)].forEach((file) => load(file).catch(() => {}));
 }
 
 function write(context: CanvasRenderingContext2D, letters: Source, text: string, x: number, y: number) {

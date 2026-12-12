@@ -146,7 +146,8 @@ export default function Captcha() {
     startedAt.current ||= at;
     const next = picked.includes(id) ? picked.filter((other) => other !== id) : question.round.single ? [id] : [...picked, id];
     setPicked(next);
-    if (question.round.single && next.length) preload(tell(question.round.id, next, []));
+    // Starts loading what will happen, so it plays the moment they press Verify.
+    if (question.round.id !== "hair" && next.length) preload(tell(question.round.id, next, question.squares.map(([name]) => name)));
   };
 
   const submit = (at: number) => {

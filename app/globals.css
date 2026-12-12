@@ -278,6 +278,7 @@ h2 {
 .tile[aria-pressed="true"] .tick { transform: none; }
 .tile[aria-pressed="true"] { background: #cfdcff; }
 
+.footage { background: #0b0c0e; }
 .footage canvas { display: block; width: 100%; height: 100%; }
 
 /* The VAR replay. --zoom, --x and --y frame the disputed hair: see CatReplay.tsx */
