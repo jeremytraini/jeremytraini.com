@@ -49,16 +49,16 @@ export default function CatReplay({ picked, still, onEnd }: LiveProps) {
       aria-label="A slow-motion replay zooms in on one cat hair that is just over the line into the next square. A football referee signals a video review. The decision: cat."
     >
       <div className="var-picture">
-        <video ref={tape} src="/images/captcha/cat.mp4" poster="/images/captcha/cat.webp" muted playsInline preload="auto" />
+        <video ref={tape} src="/images/captcha/hair/cat.mp4" poster="/images/captcha/hair/cat.webp" muted playsInline preload="auto" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/captcha/cat-hair.webp" alt="" />
+        <img src="/images/captcha/hair/hair.webp" alt="" />
         <span className="var-grid" />
         <span className="var-square" />
       </div>
       <span className="var-line var-line-grid" />
       <span className="var-line var-line-hair" />
       <span className="var-gap" />
-      <video ref={referee} className="var-referee" src="/images/captcha/referee.mp4" muted playsInline preload="auto" />
+      <video ref={referee} className="var-referee" src="/images/captcha/hair/referee.mp4" muted playsInline preload="auto" />
       <p className="var-score">
         <b>CAT</b> {picked.length}<i /> {16 - picked.length} <b>SOFA</b> <span>90+4</span>
       </p>

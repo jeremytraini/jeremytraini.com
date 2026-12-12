@@ -5,7 +5,7 @@ This repository contains the code for my personal website, built to showcase my 
 Access the website at [jeremytraini.com](https://jeremytraini.com).
 
 ## Features
-- **The captcha**: A question about some footage ("Click on everything the vacuum should avoid"), then the result plays out live and depends on what you clicked. See [The captcha](#the-captcha).
+- **The captcha**: A question about some camera footage ("Select everything the vacuum should avoid"), then you watch what happens because of what you picked. See [The captcha](#the-captcha).
 - **Content in YAML**: Projects live in `data/projects.yaml` and the timeline in `data/experiences.yaml`.
 - **Readable by AI agents**: `/llms.txt` and a Markdown version of every page (add `.md`, or send `Accept: text/markdown`), all built from the same YAML in `lib/markdown.ts`.
 - **Private repo requests**: Project pages link to a prefilled email, and the repository includes the API route used to grant access.
@@ -38,14 +38,18 @@ GITHUB_TOKEN=github-token-with-repo-access
 Nothing else on the site needs them.
 
 ## The captcha
-There are four rounds, defined in `lib/captcha.ts` and played by the components in `components/captcha/`:
+Each visit gets one of three situations at random (never the one it had last time) and three questions about it. The round arrow deals a different situation.
 
-| Round | What happens next | Component |
+| Situation | Questions | Seen through |
 | --- | --- | --- |
-| The cat | A video review measures one hair that is over the line | `CatReplay.tsx` |
-| The room | The vacuum drives around what you marked and into what you didn't | `RoomRun.tsx`, `vacuum.ts` |
-| The yard | The drone lands where you clicked | `DroneLanding.tsx` |
-| The truck | The car brakes for the traffic lights on the truck in front | `CarDrive.tsx` |
+| The cat | Who is my cat, what can't it bring in, when is it hungry, which squares is it in | A cat flap camera, a kitchen camera and a camera in the feeder |
+| The robot vacuum | What should it avoid, where should it clean next, what should it pick up | Its own cameras: eight around the rim, one on top, one in the dust bin |
+| The car | Which are traffic lights, which are people, where should it park | Its own roof camera |
+
+- `lib/captcha.ts` holds the questions and every picture they can show. Most rounds draw nine at random from about twelve.
+- `components/captcha/stories.ts` decides what happens next from what was picked: a few shots from the device's cameras and one line about how it went.
+- `components/captcha/Footage.tsx` plays a story. It draws everything at 400 × 400 and 12 frames a second, writes the clock on top, then squeezes each frame through a low-quality JPEG, so the text picks up the same compression as the picture.
+- `components/captcha/CatReplay.tsx` is the video review at the end of the sixteen-square round.
 
 There are no wrong answers, so nobody can get stuck. With reduced motion on, each round goes straight to how it ends.
 
