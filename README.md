@@ -5,7 +5,7 @@ This repository contains the code for my personal website, built to showcase my 
 Access the website at [jeremytraini.com](https://jeremytraini.com).
 
 ## Features
-- **The captcha**: Three questions ("Select a safe place to leave the parcel"), and you watch what happens because of what you picked. See [The captcha](#the-captcha).
+- **The captcha**: Three questions ("Select every square with the intruder"), and you watch what happens because of what you picked. See [The captcha](#the-captcha).
 - **Content in YAML**: Projects live in `data/projects.yaml` and the timeline in `data/experiences.yaml`.
 - **Readable by AI agents**: `/llms.txt` and a Markdown version of every page (add `.md`, or send `Accept: text/markdown`), all built from the same YAML in `lib/markdown.ts`.
 - **Private repo requests**: Project pages link to a prefilled email, and the repository includes the API route used to grant access.
@@ -43,13 +43,13 @@ Three questions in a random order, then a report, and it stops. The round arrow 
 | Question | Seen through | What happens |
 | --- | --- | --- |
 | Select every square with the cat | A photo | A video review overrules you by one hair |
-| Select every square the vacuum should avoid | A camera on the living room ceiling | The cat tips over some paint, then the vacuum cleans the whole floor with it, apart from exactly the squares you picked |
-| Select a safe place to leave the parcel | The delivery drone's own camera | It checks the spot with every sensor it has, then leaves the parcel there |
+| Select every square with the intruder | A home camera at night | Whatever you picked is arrested and has its mugshot taken. The burglar behind the curtains makes themselves a cup of tea |
+| Select every square with a shark | A lifesaving drone | Whatever you picked is moved 1 km out to sea |
 
 - `lib/captcha.ts` holds the questions. Each is one photo under a 4 × 4 grid.
-- `components/captcha/Screen.tsx` plays a scene. It draws each frame at 640 × 640, writes the readings on top, then squeezes it through a JPEG so the text picks up the same compression as the picture.
-- `components/captcha/drone.ts` is the delivery: where each square's parcel ends up, and the descent.
-- `components/captcha/vacuum.ts` plans the cleaning run on a 16 × 16 floor (`data/captcha-floor.json`) and paints it, so every combination of squares plays out differently.
+- `components/captcha/Screen.tsx` plays a scene. It draws each frame at 640 × 640, puts the camera's text on top, then squeezes it through a JPEG so the text picks up the same compression as the picture. The text and detection boxes are in `overlay.ts`.
+- `components/captcha/intruder.ts` is the home camera: what is in each square, and the mugshots of whatever gets arrested.
+- `components/captcha/shark.ts` is the beach drone: each thing on the beach is a cut-out, so any mix of squares can end up out at sea together.
 - `components/captcha/CatReplay.tsx` is the video review.
 
 There are no wrong answers, so nobody can get stuck. With reduced motion on, each round goes straight to how it ends.

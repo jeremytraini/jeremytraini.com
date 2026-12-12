@@ -5,14 +5,14 @@ import { trackEvent } from "@/lib/analytics";
 import { rounds, type Answer, type Round } from "@/lib/captcha";
 import Tick from "../Tick";
 import CatReplay from "./CatReplay";
-import { deliver } from "./drone";
+import { arrest } from "./intruder";
 import Screen, { preload, type Scene } from "./Screen";
-import { clean } from "./vacuum";
+import { relocate } from "./shark";
 
 const FOLDER = "/images/captcha/";
 
 /** What happens next, for the rounds that end on the device's own camera. */
-const scenes: Partial<Record<Round["id"], (picked: string[]) => Scene>> = { paint: clean, parcel: deliver };
+const scenes: Partial<Record<Round["id"], (picked: string[]) => Scene>> = { intruder: arrest, shark: relocate };
 
 /** The same three questions in a different order, never starting with the one they just saw. */
 function deal(previous?: Round["id"]) {
@@ -141,7 +141,7 @@ export default function Captcha() {
   const pick = (square: string, at: number) => {
     if (!round) return;
     startedAt.current ||= at;
-    const next = picked.includes(square) ? picked.filter((other) => other !== square) : round.single ? [square] : [...picked, square];
+    const next = picked.includes(square) ? picked.filter((other) => other !== square) : [...picked, square];
     setPicked(next);
     // Starts loading what will happen, so it plays the moment they press Verify.
     const ahead = scenes[round.id];
@@ -151,7 +151,6 @@ export default function Captcha() {
   const submit = (at: number) => {
     if (!round) return;
     save({ question: round.id, shown: round.squares.map(([square]) => square), picked, ms: startedAt.current ? Math.round(at - startedAt.current) : 0 });
-    if (round.single && !picked.length) setPicked([String(1 + Math.floor(Math.random() * 16))]);
     setPhase("live");
     titleRef.current?.focus({ preventScroll: true });
   };
@@ -213,7 +212,7 @@ export default function Captcha() {
             disabled={!round}
             onClick={(event) => submit(event.timeStamp)}
           >
-            {picked.length ? "Verify" : round?.single ? "Anywhere" : "None"}
+            {picked.length ? "Verify" : "None"}
           </button>
         ) : (
           <button type="button" className={phase === "end" ? "captcha-next" : "captcha-next captcha-skip"} onClick={() => go(turn + 1)}>
