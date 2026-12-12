@@ -12,8 +12,6 @@ export interface Shot {
   camera: string;
   /** How long it stays up. Clips play once through unless this is set. */
   seconds?: number;
-  /** Shows only the clip's last frame. */
-  hold?: boolean;
   /** It got late. */
   dusk?: boolean;
   /** Minutes that have passed since the shot before. */
@@ -60,7 +58,7 @@ function who(picked: string[]): Story {
   const guests = Object.keys(GUESTS).filter((id) => picked.includes(id));
   if (!picked.length) {
     return {
-      at: "06:41",
+      at: "16:20",
       shots: [
         { file: "who/cat_sit.webp", camera: "BACK DOOR", seconds: 1 },
         { file: "who/cat_sit.webp", camera: "BACK DOOR", later: 64, seconds: 0.8 },
@@ -71,7 +69,7 @@ function who(picked: string[]): Story {
   }
   if (!guests.length) {
     return {
-      at: "06:41",
+      at: "16:20",
       shots: [
         ...arrivals("who/kitchen.webp", "KITCHEN", ["who/in-cat.webp"], 1, 1),
         { file: "who/kitchen.webp", layers: ["who/in-cat2.webp"], camera: "KITCHEN", later: 1, seconds: 1.6 },
@@ -81,7 +79,7 @@ function who(picked: string[]): Story {
   }
   const names = guests.map((id) => GUESTS[id]);
   return {
-    at: "06:41",
+    at: "16:20",
     shots: arrivals("who/kitchen.webp", "KITCHEN", [...(cat ? ["who/in-cat.webp"] : []), ...guests.map((id) => `who/in-${id}.webp`)], 2),
     result: cat
       ? names.length > 3 ? `The cat is inside with ${names.length} new friends.` : `The cat is inside, with ${list(names)}.`
@@ -99,7 +97,7 @@ function carry(picked: string[], shown: string[]): Story {
   const loot = Object.keys(GOODS).filter((id) => shown.includes(id) && !picked.includes(id));
   if (!loot.length) {
     return {
-      at: "02:13",
+      at: "01:45",
       shots: [
         { file: "carry/bread.webp", camera: "BACK DOOR", seconds: 1 },
         { file: "carry/bread.webp", camera: "BACK DOOR", later: 47, seconds: 1 },
@@ -110,11 +108,11 @@ function carry(picked: string[], shown: string[]): Story {
   }
   const names = loot.map((id) => GOODS[id]);
   return {
-    at: "02:13",
+    at: "01:45",
     shots: arrivals("carry/kitchen.webp", "KITCHEN", [...loot.map((id) => `carry/in-${id}.webp`), "carry/in-cat.webp"], 9),
     result: names.length === shown.length
       ? "The cat brought in everything it owns."
-      : `The cat brought in ${names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} other things` : list(names)}.`,
+      : `The cat brought in ${names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : list(names)}.`,
   };
 }
 
@@ -122,13 +120,13 @@ function fed(picked: string[]): Story {
   const meals = picked.length;
   if (!meals) {
     return {
-      at: "07:02",
+      at: "16:10",
       shots: [
         { file: "fed/stare.webp", camera: "FEEDER", reading: () => "MEALS 0", seconds: 1 },
         { file: "fed/side.webp", camera: "FEEDER", reading: () => "MEALS 0", later: 11, seconds: 0.9 },
         { file: "fed/flop.webp", camera: "FEEDER", reading: () => "MEALS 0", later: 12, seconds: 1.5 },
       ],
-      result: "The cat has fainted, 23 minutes after breakfast.",
+      result: "The cat has fainted, 23 minutes after dinner.",
     };
   }
   const size = meals < 3 ? 1 : meals < 5 ? 2 : meals < 8 ? 3 : 4;
@@ -140,9 +138,9 @@ function fed(picked: string[]): Story {
     seconds: i === size - 1 ? 1.6 : 0.75,
   }));
   return {
-    at: "07:02",
+    at: "16:10",
     shots: [{ file: "fed/stare.webp", camera: "FEEDER", reading: () => "MEALS 0", seconds: 0.7 }, ...shots],
-    result: meals === 1 ? "One meal was served, and it was not enough." : meals < 5 ? `That was ${meals} breakfasts.` : `That was ${meals} breakfasts, and it can’t get back out of the cat flap.`,
+    result: meals === 1 ? "One meal was served, and it was not enough." : meals < 5 ? `That was ${meals} dinners.` : `That was ${meals} dinners, and it can’t get back out of the cat flap.`,
   };
 }
 
@@ -194,18 +192,29 @@ const PLACES: Record<string, string> = {
   flour: "The flour is in every room now.",
   party: "It has met everyone, and it was not invited.",
   bed: "It found a slipper, a tennis ball and the cat.",
-  fire: "The whole house is one even shade of grey.",
   litter: "The cat has asked it to knock next time.",
   kids: "It ate the castle, and there will be questions.",
-  lift: "It’s on level nine now, doing the neighbours’ place.",
+  up: "It has been adopted, and it has a blanket now.",
 };
 
 /** Places where the second shot comes later, and how many minutes later. */
-const ARRIVED: Record<string, number> = { bath: 2, kids: 1, lift: 6, party: 1, street: 14 };
+const ARRIVED: Record<string, number> = { bath: 2, kids: 1, party: 1, street: 14 };
 
 function next(picked: string[]): Story {
   const id = picked[0];
-  const shots: Shot[] = [{ file: `next/${id}.mp4`, camera: "FRONT", reading: () => "BAT 83%" }];
+  const reading = () => "BAT 83%";
+  if (id === "up") {
+    return {
+      at: "10:20",
+      shots: [
+        { file: "next/up.mp4", camera: "TOP", reading },
+        { file: "next/cot.webp", camera: "TOP", reading: () => "BAT 78%", later: 21, seconds: 1.8 },
+      ],
+      result: PLACES[id],
+    };
+  }
+  // It turns to face that doorway, then drives through it.
+  const shots: Shot[] = [{ file: `next/door-${id}.mp4`, camera: "FRONT", reading }, { file: `next/${id}.mp4`, camera: "FRONT", reading }];
   if (id in ARRIVED) shots.push({ file: `next/${id}-2.mp4`, camera: "FRONT", reading: () => `BAT ${83 - ARRIVED[id]}%`, later: ARRIVED[id] });
   return { at: "10:20", shots, result: PLACES[id] };
 }
@@ -238,54 +247,33 @@ function suck(picked: string[]): Story {
 
 /* The car */
 
-const FALSE_LIGHTS: Record<string, string> = {
-  moon: "It’s waiting for the moon to turn green.",
-  truck: "It keeps stopping for the same truck.",
-  balloons: "It’s waiting for the balloons to change.",
-  kid: "It has stopped for a traffic light with a bucket of lollies.",
-  bin: "It has stopped for the recycling.",
-  undies: "It’s waiting for someone’s undies to turn green.",
-  poster: "It has stopped for a photo.",
-  tree: "It has stopped for Christmas.",
-  cones: "It’s waiting for the man to turn green.",
+const RIDERS: Record<string, string> = {
+  bride: "a bride", goat: "a goat", tuba: "a tuba player", emu: "an emu", banana: "a banana", astronaut: "an astronaut",
+  clown: "a clown", cake: "a wedding cake", surfer: "a surfer", palm: "a palm tree", dog: "a dog", pelican: "a pelican",
 };
+/** Where they sit, from the boot forwards, so the people in front cover the people behind. */
+const SEATS = ["pelican", "surfer", "palm", "clown", "astronaut", "banana", "emu", "bride", "tuba", "goat", "dog", "cake"];
 
-function lights(picked: string[]): Story {
-  const wrong = Object.keys(FALSE_LIGHTS).filter((id) => picked.includes(id));
-  const parked = (seconds: number) => `${Math.round(46 * Math.max(0, 1 - seconds / 1.2) ** 1.2)} KM/H`;
-  const still = () => "0 KM/H";
-  if (wrong.length) {
-    const id = wrong[0];
-    const night = id === "moon" || id === "tree";
+function pickup(picked: string[]): Story {
+  const riders = Object.keys(RIDERS).filter((id) => picked.includes(id));
+  if (!riders.length) {
     return {
-      at: night ? "21:12" : "14:07",
+      at: "13:50",
       shots: [
-        ...wrong.slice(1, 3).map((other) => ({ file: `lights/${other}.mp4`, camera: "FRONT", reading: parked, seconds: 1.1, later: 4 })),
-        { file: `lights/${id}.mp4`, camera: "FRONT", reading: parked, seconds: 1.7, later: 6 },
-        { file: `lights/${id}.mp4`, hold: true, camera: "FRONT", reading: still, seconds: 0.8, later: 38 },
-        { file: `lights/${id}.mp4`, hold: true, dusk: !night, camera: "FRONT", reading: still, seconds: 1.4, later: 214 },
+        { file: "pickup/cabin.webp", camera: "CABIN", reading: () => "0 ABOARD", seconds: 1 },
+        { file: "pickup/cabin.webp", camera: "CABIN", reading: () => "0 ABOARD", later: 96, seconds: 1.6 },
       ],
-      result: FALSE_LIGHTS[id],
+      result: "It drove around on its own all afternoon, and had a lovely time.",
     };
   }
-  if (!picked.length) {
-    return {
-      at: "14:07",
-      shots: [
-        { file: "lights/through.mp4", camera: "FRONT", reading: () => "71 KM/H" },
-        { file: "lights/fine.webp", camera: "RED LIGHT CAMERA 14", reading: () => "71 KM/H", seconds: 1.6 },
-      ],
-      result: "It got here very quickly, and the photos are in the mail.",
-    };
-  }
+  const names = riders.map((id) => RIDERS[id]);
   return {
-    at: "14:07",
-    shots: [
-      { file: "lights/real.mp4", camera: "FRONT", reading: parked, seconds: 1.4 },
-      { file: "lights/green.webp", camera: "FRONT", reading: still, seconds: 1, later: 1 },
-      { file: "lights/green.webp", dusk: true, camera: "FRONT", reading: still, seconds: 1.5, later: 212 },
-    ],
-    result: "It stops perfectly, and nobody has taught it to go again.",
+    at: "13:50",
+    shots: arrivals("pickup/cabin.webp", "CABIN", SEATS.filter((id) => picked.includes(id)).map((id) => `pickup/in-${id}.webp`), 4, 1.8)
+      .map((shot) => ({ ...shot, reading: () => `${shot.layers?.length ?? 0} ABOARD` })),
+    result: names.length > 3
+      ? `It picked up ${names.slice(0, 2).join(", ")} and ${names.length - 2} others, and it has three seatbelts.`
+      : names.length > 1 ? `${capital(list(names))} are sharing, and nobody is talking.` : `${capital(names[0])} has the whole car, and gave the trip two stars.`,
   };
 }
 
@@ -350,6 +338,6 @@ function park(picked: string[]): Story {
   return { at: "14:07", shots, result: SPOTS[id] };
 }
 
-const STORIES: Record<string, (picked: string[], shown: string[]) => Story> = { who, carry, fed, avoid, next, suck, lights, people, park };
+const STORIES: Record<string, (picked: string[], shown: string[]) => Story> = { who, carry, fed, avoid, next, suck, pickup, people, park };
 
 export const tell = (round: string, picked: string[], shown: string[]) => STORIES[round](picked, shown);

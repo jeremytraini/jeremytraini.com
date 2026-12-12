@@ -29,8 +29,9 @@ function shuffle<T>(items: readonly T[]) {
 function ask(round: Round): Question {
   if (round.fixed) return { round, squares: round.squares };
   const always = round.always ?? [];
-  const rest = shuffle(round.squares.filter(([id]) => !always.includes(id)));
-  return { round, squares: shuffle([...round.squares.filter(([id]) => always.includes(id)), ...rest.slice(0, 9 - always.length)]) };
+  const rest = shuffle(round.squares.map(([id]) => id).filter((id) => !always.includes(id)));
+  const shown = [...always, ...rest.slice(0, 9 - always.length)];
+  return { round, squares: round.squares.filter(([id]) => shown.includes(id)) };
 }
 
 /** Three questions about one situation, and never the situation they had last time. */

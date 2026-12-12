@@ -133,10 +133,9 @@ export default function Footage({ story, still, onEnd }: Omit<LiveProps, "picked
         if (stopped) return;
         const video = sources[0] instanceof HTMLVideoElement ? sources[0] : null;
         if (video) {
-          const parked = still || shot.hold;
           video.pause();
-          video.currentTime = parked ? Math.max(0, video.duration - 0.05) : 0;
-          if (parked) await new Promise((resolve) => { video.onseeked = resolve; setTimeout(resolve, 800); });
+          video.currentTime = still ? Math.max(0, video.duration - 0.05) : 0;
+          if (still) await new Promise((resolve) => { video.onseeked = resolve; setTimeout(resolve, 800); });
           else await video.play().catch(() => {});
         }
 
