@@ -1,7 +1,7 @@
 /** Everything the captcha can ask, shared by the page and the API that stores the answers. */
 
 export interface Round {
-  id: "hair" | "paint" | "parcel";
+  id: "hair" | "intruder" | "shark";
   /** The question, split so the second half can be set larger. */
   ask: [string, string];
   /** What the answer will do. */
@@ -10,8 +10,6 @@ export interface Round {
   live: [string, string];
   /** The agent being trained. */
   agent: string;
-  /** One choice instead of several. */
-  single?: boolean;
   /** The photo behind the grid, and a clip of the same thing if it moves. */
   picture: string;
   video?: string;
@@ -40,32 +38,33 @@ export const rounds: Round[] = [
     ]),
   },
   {
-    id: "paint",
-    ask: ["Select every square", "the vacuum should avoid"],
-    why: "It will clean everything else.",
-    live: ["Cleaning now", "Ceiling camera"],
-    agent: "Robot vacuum",
-    picture: "room/question.webp",
+    id: "intruder",
+    ask: ["Select every square with", "the intruder"],
+    why: "The police will take it from there.",
+    live: ["Calling the police", "Home camera"],
+    agent: "Home security",
+    picture: "home/question.webp",
+    video: "home/question.mp4",
     squares: grid([
-      "a pot plant", "toy bricks", "bare floor", "the legs of a ladder",
-      "bare floor", "a mug of coffee on the rug", "the rug", "the cat, next to an open pot of blue paint",
-      "a sock", "the rug", "the rug", "the vacuum on its charger",
-      "an armchair", "the sofa", "the sofa", "the end of the sofa",
+      "the top of a pot plant", "a bare wall", "a figure in a hat and a long coat", "closed curtains",
+      "a tall pot plant", "a television", "the figure’s long coat", "closed curtains",
+      "a mug on a coffee table", "a robot vacuum", "the carpet, and the cat’s ears when it turns around", "a pair of shoes under the curtains",
+      "a mug on a coffee table", "the arm of the sofa", "a cat with glowing eyes", "the cat’s back",
     ]),
   },
   {
-    id: "parcel",
-    ask: ["Select a safe place", "to leave the parcel"],
-    why: "The drone will check it on the way down.",
-    live: ["Delivering now", "Drone camera"],
-    agent: "Delivery drone",
-    single: true,
-    picture: "drone/question.webp",
+    id: "shark",
+    ask: ["Select every square with", "a shark"],
+    why: "Lifeguards will move it 1\u00a0km out to sea.",
+    live: ["Moving it now", "Beach drone"],
+    agent: "Shark patrol",
+    picture: "beach/question.webp",
+    video: "beach/question.mp4",
     squares: grid([
-      "a swimming pool", "a swimming pool", "the lawn", "a tin roof",
-      "the lawn", "a trampoline", "a trampoline", "a washing line",
-      "the lawn", "a trampoline", "a trampoline", "a washing line",
-      "people having lunch", "people having lunch", "a dog", "a barbecue with sausages on it",
+      "someone sunbathing, and the top of an umbrella", "the edge of a wave", "shallow water", "open water",
+      "two beach umbrellas", "someone reading on an inflatable flamingo", "a surfer, the flamingo’s head and a long dark shape under the water", "the back half of the dark shape",
+      "seaweed on the sand", "white water", "a dog swimming, and someone floating on their back", "the swimmer’s feet",
+      "seaweed on the sand", "white water", "open water", "open water",
     ]),
   },
 ];
@@ -93,7 +92,6 @@ export function parseAnswer(value: unknown): Answer | null {
   if (!isList(shown) || !isList(picked) || !Number.isInteger(ms) || (ms as number) < 0) return null;
   if (shown.length !== 16 || !shown.every((item) => round.squares.some(([id]) => id === item))) return null;
   if (!picked.every((item) => shown.includes(item))) return null;
-  if (round.single && picked.length > 1) return null;
 
   return { visit, question: round.id, shown, picked, ms: ms as number, automated: automated === true };
 }
