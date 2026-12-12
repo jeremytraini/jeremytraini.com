@@ -2,61 +2,39 @@
 
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { rounds, type Answer, type Round, type Situation } from "@/lib/captcha";
+import { rounds, type Answer, type Round } from "@/lib/captcha";
 import Tick from "../Tick";
 import CatReplay from "./CatReplay";
-import Footage, { preload } from "./Footage";
-import { tell } from "./stories";
+import { deliver } from "./drone";
+import Screen, { preload, type Scene } from "./Screen";
+import { clean } from "./vacuum";
 
-/** How many questions each situation asks before it's over. */
-const LENGTH = 3;
-const LAST = "jt_captcha_last";
+const FOLDER = "/images/captcha/";
 
-interface Question {
-  round: Round;
-  squares: [string, string][];
-}
+/** What happens next, for the rounds that end on the device's own camera. */
+const scenes: Partial<Record<Round["id"], (picked: string[]) => Scene>> = { paint: clean, parcel: deliver };
 
-function shuffle<T>(items: readonly T[]) {
-  const list = [...items];
+/** The same three questions in a different order, never starting with the one they just saw. */
+function deal(previous?: Round["id"]) {
+  const list = [...rounds];
   for (let i = list.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
+  if (list[0].id === previous) list.push(list.shift()!);
   return list;
 }
 
-function ask(round: Round): Question {
-  if (round.fixed) return { round, squares: round.squares };
-  const always = round.always ?? [];
-  const rest = shuffle(round.squares.map(([id]) => id).filter((id) => !always.includes(id)));
-  const shown = [...always, ...rest.slice(0, 9 - always.length)];
-  return { round, squares: round.squares.filter(([id]) => shown.includes(id)) };
-}
-
-/** Three questions about one situation, and never the situation they had last time. */
-function deal(previous?: Situation): Question[] {
-  let last = previous;
-  try {
-    last ??= (localStorage.getItem(LAST) ?? undefined) as Situation | undefined;
-  } catch {}
-  const [situation] = shuffle([...new Set(rounds.map((round) => round.situation))].filter((name) => name !== last));
-  try {
-    localStorage.setItem(LAST, situation);
-  } catch {}
-  return shuffle(rounds.filter((round) => round.situation === situation)).slice(0, LENGTH).map(ask);
-}
-
-/* It's all random, so it is only decided in the browser. */
-let dealt: Question[] | null = null;
+/* The order is random, so it is only decided in the browser. */
+let dealt: Round[] | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (changed: () => void) => {
   listeners.add(changed);
   return () => listeners.delete(changed);
 };
 const current = () => (dealt ??= deal());
-const redeal = () => {
-  dealt = deal(dealt?.[0].round.situation);
+const redeal = (previous?: Round["id"]) => {
+  dealt = deal(previous);
   listeners.forEach((changed) => changed());
 };
 
@@ -81,18 +59,17 @@ function save(answer: Omit<Answer, "visit" | "automated">) {
   }).catch(() => {});
 }
 
-function Squares({ question: { round, squares }, picked, onPick }: {
-  question: Question;
-  picked: string[];
-  onPick: (id: string, at: number) => void;
-}) {
-  const whole = round.id === "hair";
-
+function Squares({ round, picked, onPick }: { round: Round; picked: string[]; onPick: (id: string, at: number) => void }) {
   return (
     <div className="feed">
-      {whole && <video className="feed-picture" src="/images/captcha/hair/cat.mp4" poster="/images/captcha/hair/cat.webp" autoPlay loop muted playsInline />}
-      <ul className="captcha-grid" data-size={squares.length}>
-        {squares.map(([id, label]) => (
+      {round.video ? (
+        <video className="feed-picture" src={FOLDER + round.video} poster={FOLDER + round.picture} autoPlay loop muted playsInline />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="feed-picture" src={FOLDER + round.picture} alt="" width={960} height={960} />
+      )}
+      <ul className="captcha-grid">
+        {round.squares.map(([id, label]) => (
           <li key={id}>
             <button
               type="button"
@@ -101,18 +78,36 @@ function Squares({ question: { round, squares }, picked, onPick }: {
               aria-pressed={picked.includes(id)}
               onClick={(event) => onPick(id, event.timeStamp)}
             >
-              {!whole && (
-                <span className="tile-art">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/captcha/${round.id}/tile-${id}.webp`} alt="" width={240} height={240} />
-                </span>
-              )}
               <Tick />
             </button>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+interface Outcome {
+  result: string;
+  picture: string;
+}
+
+/** The end: all three agents, and how well that went. */
+function Report({ order, outcomes }: { order: Round[]; outcomes: Partial<Record<Round["id"], Outcome>> }) {
+  return (
+    <ul className="feed report">
+      {order.map(({ id, agent, picture }) => (
+        <li key={id}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={outcomes[id]?.picture ?? FOLDER + picture} alt="" width={96} height={96} />
+          <p>
+            <strong>{agent}</strong>
+            <span>{outcomes[id]?.result ?? "Training skipped."}</span>
+            <em><Tick /> Deployed</em>
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -123,40 +118,40 @@ const Retry = () => (
 );
 
 export default function Captcha() {
-  const questions = useSyncExternalStore(subscribe, current, () => null);
+  const order = useSyncExternalStore(subscribe, current, () => null);
   const still = useSyncExternalStore(watchMotion, () => window.matchMedia(reducedMotion).matches, () => false);
   const [turn, setTurn] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [phase, setPhase] = useState<"ask" | "live" | "end">("ask");
-  const [result, setResult] = useState("");
+  const [outcomes, setOutcomes] = useState<Partial<Record<Round["id"], Outcome>>>({});
   const titleRef = useRef<HTMLHeadingElement>(null);
   const startedAt = useRef(0);
 
-  const question = questions?.[turn] ?? null;
-  const round = question?.round ?? null;
-  const story = useMemo(
-    () => (question && question.round.id !== "hair" && (picked.length || !question.round.single) ? tell(question.round.id, picked, question.squares.map(([id]) => id)) : null),
-    [question, picked]
-  );
-  const [small, large] = !round
-    ? ["One moment", "Starting the cameras"]
-    : { ask: round.ask, live: round.live, end: ["Thanks for training", round.trained] }[phase];
+  const finished = order !== null && turn === order.length;
+  const round = order?.[turn] ?? null;
+  const id = round?.id;
+  const asking = phase === "ask";
+  const scene = useMemo(() => (asking || !id ? null : scenes[id]?.(picked) ?? null), [id, picked, asking]);
+  const [small, large] = finished
+    ? ["Training complete", "My agents are ready"]
+    : !round
+      ? ["One moment", "Starting the cameras"]
+      : phase === "ask" ? round.ask : round.live;
 
-  const pick = (id: string, at: number) => {
-    if (!question) return;
+  const pick = (square: string, at: number) => {
+    if (!round) return;
     startedAt.current ||= at;
-    const next = picked.includes(id) ? picked.filter((other) => other !== id) : question.round.single ? [id] : [...picked, id];
+    const next = picked.includes(square) ? picked.filter((other) => other !== square) : round.single ? [square] : [...picked, square];
     setPicked(next);
     // Starts loading what will happen, so it plays the moment they press Verify.
-    if (question.round.id !== "hair" && next.length) preload(tell(question.round.id, next, question.squares.map(([name]) => name)));
+    const ahead = scenes[round.id];
+    if (ahead && next.length) preload(ahead(next));
   };
 
   const submit = (at: number) => {
-    if (!question) return;
-    const shown = question.squares.map(([id]) => id);
-    const choice = question.round.single && !picked.length ? [shown[Math.floor(Math.random() * shown.length)]] : picked;
-    save({ question: question.round.id, shown, picked, ms: startedAt.current ? Math.round(at - startedAt.current) : 0 });
-    setPicked(choice);
+    if (!round) return;
+    save({ question: round.id, shown: round.squares.map(([square]) => square), picked, ms: startedAt.current ? Math.round(at - startedAt.current) : 0 });
+    if (round.single && !picked.length) setPicked([String(1 + Math.floor(Math.random() * 16))]);
     setPhase("live");
     titleRef.current?.focus({ preventScroll: true });
   };
@@ -169,16 +164,17 @@ export default function Captcha() {
     titleRef.current?.focus({ preventScroll: true });
   };
   const retry = () => {
-    redeal();
+    redeal(finished ? order?.[order.length - 1].id : id);
+    setOutcomes({});
     go(0);
   };
 
-  const end = useCallback((line: string) => {
-    setResult(line);
+  const end = useCallback((result: string, picture?: string) => {
+    if (id) setOutcomes((before) => ({ ...before, [id]: { result, picture: picture ?? `${FOLDER}${rounds.find((other) => other.id === id)!.picture}` } }));
     setPhase("end");
-  }, []);
+  }, [id]);
 
-  const over = turn === LENGTH - 1;
+  const message = finished ? "You’re verified too." : phase === "end" && id ? outcomes[id]?.result : phase === "ask" && round ? `${turn + 1} of ${rounds.length}` : "";
 
   return (
     <section className="captcha" aria-labelledby="captcha-title" aria-describedby="captcha-note">
@@ -193,22 +189,24 @@ export default function Captcha() {
         {phase === "ask" && round && <p>{round.why}</p>}
       </div>
 
-      {!question || !round ? (
+      {finished ? (
+        <Report order={order} outcomes={outcomes} />
+      ) : !round ? (
         <div className="feed" />
       ) : phase === "ask" ? (
-        <Squares key={round.id + turn} question={question} picked={picked} onPick={pick} />
-      ) : round.id === "hair" ? (
-        <CatReplay picked={picked} still={still} onEnd={end} />
+        <Squares key={round.id} round={round} picked={picked} onPick={pick} />
+      ) : scene ? (
+        <Screen key={round.id} scene={scene} still={still} onEnd={end} />
       ) : (
-        story && <Footage story={story} still={still} onEnd={end} />
+        <CatReplay picked={picked} still={still} onEnd={end} />
       )}
 
       <div className="captcha-actions">
-        <button type="button" className="captcha-retry" onClick={retry} aria-label="Try a different captcha" title="Try a different one">
+        <button type="button" className="captcha-retry" onClick={retry} aria-label="Start again" title="Start again">
           <Retry />
         </button>
-        <p className="captcha-message" role="status">{phase === "end" ? result : phase === "ask" && round ? `${turn + 1} of ${LENGTH}` : ""}</p>
-        {phase === "ask" ? (
+        <p className="captcha-message" role="status">{message}</p>
+        {finished ? null : phase === "ask" ? (
           <button
             type="button"
             className={picked.length ? "captcha-next" : "captcha-next captcha-skip"}
@@ -218,8 +216,8 @@ export default function Captcha() {
             {picked.length ? "Verify" : round?.single ? "Anywhere" : "None"}
           </button>
         ) : (
-          <button type="button" className={phase === "end" ? "captcha-next" : "captcha-next captcha-skip"} onClick={() => (over ? retry() : go(turn + 1))}>
-            {phase === "live" ? "Skip" : over ? "Again" : "Next"}
+          <button type="button" className={phase === "end" ? "captcha-next" : "captcha-next captcha-skip"} onClick={() => go(turn + 1)}>
+            {phase === "live" ? "Skip" : turn === rounds.length - 1 ? "Finish" : "Next"}
           </button>
         )}
       </div>

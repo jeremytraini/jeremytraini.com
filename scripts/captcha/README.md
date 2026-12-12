@@ -4,32 +4,27 @@ Everything in `public/images/captcha/` was made on one Mac. No people, pets or p
 
 | What | How it was made |
 | --- | --- |
-| Snapshots | FLUX.3 Image Klein. Each situation starts from one empty picture from one camera, and everything else is an edit of that picture, so the angle, light and room always match |
-| The vacuum's nine cameras | A room and a hallway modelled in Blender, each rendered from eight cameras around the rim of one vacuum on the floor, then edited into photos |
-| Things that pile up (visitors, loot, the dust bin, passengers) | Added to the empty scene one at a time with FLUX.3, then cut back out by comparing with the empty scene |
-| Clips | LTX-2.3 between a first and a last picture, where the last picture is an edit of the first |
-| Driving up to something | A zoom on one picture, then a generated clip once it has arrived |
-
-Every picture then goes through the same cheap camera: scaled down, over-sharpened, washed out, noisy and badly compressed. The vacuum's also get the dark round edge of its lens.
+| The living room | Modelled and rendered in Blender, then edited into a photo with FLUX.3 Image Klein |
+| The yard | One FLUX.3 picture. The heat and laser views are made from it, so all three line up |
+| Where the parcel lands | Close-ups of the yard, edited with FLUX.3 to add the parcel, then edited again for how it ends |
+| Clips | LTX-2.3 between a first and a last picture, where one is an edit of the other |
+| The vacuum, the paint it spreads, the trampoline and the roof | Drawn by the site |
 
 The 3D models, textures and lighting in the room are from [Poly Haven](https://polyhaven.com) (CC0). The letters on the footage are a 5 × 7 dot font drawn for this site.
 
-## The rule
+## What makes a question work
 
-One device has to be able to film everything in a question. Either the squares are its cameras at one moment, with the camera's name on each (the vacuum), or they are one camera over time, with a clock on each (everything else). Squares are listed in clock order, and the result always happens after the last of them.
+- One sharp, ordinary-looking photo under a normal captcha grid.
+- A real thing done completely seriously: a video review, a cleaning report, a delivery notification.
+- It does exactly what you asked, and that is the problem.
+- The camera is somewhere that device would really have one.
 
-## Adding a picture
+## Changing a landing
 
-1. Make a 240 × 240 snapshot and save it as `public/images/captcha/{round}/tile-{id}.webp`.
-2. Add `[id, what is in it]` to the round in `lib/captcha.ts`, in the order of the clocks.
-3. Add what happens if it's picked to `components/captcha/stories.ts`, plus a 400 × 400 clip (`{round}/{id}.mp4`) or cut-out (`{round}/in-{id}.webp`, full frame, transparent) if the story needs one.
+Each spot in `components/captcha/drone.ts` has a picture before (`drone/{id}.webp`), a clip that starts as the parcel touches down (`drone/{id}.mp4`) and its last frame (`drone/{id}-end.webp`), which stands in when the clip can't play. `parcel` says where in the picture the falling parcel has to end up to meet the clip.
 
-Leave text out of generated pictures. The player writes the camera name and clock on results, and the export script stamps them on the squares.
+## Changing the room
 
-## What worked
-
-- Ask for one change to an existing picture instead of describing the whole scene again.
-- Never name the thing holding the camera. Write "robot" and the model puts a second robot in front of you.
-- Check each snapshot at the size it's shown. If it isn't obvious in half a second at 95 pixels wide, replace it.
+`data/captcha-floor.json` marks each cell of the floor as open (`.`), blocked (`#`) or wet paint (`p`). If something in the room moves, update it, or the vacuum will drive through it.
 
 `export.mjs` downloads the saved answers. See the main README.
