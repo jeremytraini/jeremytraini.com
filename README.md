@@ -44,9 +44,9 @@ Each visit gets one of three situations at random (never the one it had last tim
 | --- | --- | --- |
 | The cat | Who is my cat, what can't it bring in, when is it hungry, which squares is it in | A cat flap camera, a kitchen camera and a camera in the feeder |
 | The robot vacuum | What should it avoid, where should it clean next, what should it pick up | Its own cameras: eight around the rim, one on top, one in the dust bin |
-| The car | Which are traffic lights, which are people, where should it park | Its own roof camera |
+| The car | Who should it pick up, which are people, where should it park | Its own roof camera and a cabin camera |
 
-- `lib/captcha.ts` holds the questions and every picture they can show. Most rounds draw nine at random from about twelve.
+- `lib/captcha.ts` holds the questions and every picture they can show. Most rounds draw nine at random from about twelve. One device has to be able to see all nine: either they are its cameras at one moment, or one camera over time with a clock on each square.
 - `components/captcha/stories.ts` decides what happens next from what was picked: a few shots from the device's cameras and one line about how it went.
 - `components/captcha/Footage.tsx` plays a story. It draws everything at 400 × 400 and 12 frames a second, writes the clock on top, then squeezes each frame through a low-quality JPEG, so the text picks up the same compression as the picture.
 - `components/captcha/CatReplay.tsx` is the video review at the end of the sixteen-square round.
