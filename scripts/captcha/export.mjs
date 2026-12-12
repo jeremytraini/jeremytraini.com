@@ -21,8 +21,8 @@ for (let start = 0; ; start += PAGE) {
   if (error) throw new Error(error);
   for (const row of result) {
     const answer = JSON.parse(row);
-    const label = labels.get(answer.question);
-    console.log(JSON.stringify({ ...answer, picked: answer.picked.map((id) => ({ id, label: label?.get(id) })) }));
+    const describe = (ids) => ids?.map((id) => ({ id, label: labels.get(answer.question)?.get(id) }));
+    console.log(JSON.stringify({ ...answer, shown: describe(answer.shown), picked: describe(answer.picked) }));
   }
   if (result.length < PAGE) break;
 }

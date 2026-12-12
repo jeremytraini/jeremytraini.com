@@ -2,21 +2,30 @@
 
 Everything in `public/images/captcha/` was made on one Mac. No people, pets or places in it are real.
 
-| Round | How it was made |
+| What | How it was made |
 | --- | --- |
-| The cat | FLUX.3 Image Klein for the photo, then LTX-2.3 to make it move |
-| The room | One 3D room modelled in Blender and rendered from nine cameras plus one on the ceiling, so every angle agrees. FLUX.3 then edits each render into a photo, using the render as the reference |
-| The yard | One aerial photo from FLUX.3, edited into heat and night versions from the same reference. The LiDAR view comes from a real depth estimate (Depth Anything V2 Small). Each landing is an LTX-2.3 clip between two pictures |
-| The truck | FLUX.3 and LTX-2.3 for the dashcam footage. The boxes and scores are real output from RT-DETRv2, run on every frame |
+| Snapshots | FLUX.3 Image Klein. Each situation starts from one empty picture from one camera, and everything else is an edit of that picture, so the angle, light and room always match |
+| The vacuum's nine cameras | One 3D room modelled in Blender, rendered from eight cameras around the rim of a vacuum sitting on its floor, then edited into photos |
+| Things that pile up (visitors, loot, the dust bin) | Added to the empty scene one at a time with FLUX.3, then cut back out by comparing with the empty scene |
+| Clips | LTX-2.3 between a first and a last picture, where the last picture is an edit of the first |
+| The car pulling up | A slow zoom on one picture with the bonnet held still, then a generated clip once it has stopped |
 
-The 3D models, textures and lighting in the room are from [Poly Haven](https://polyhaven.com) (CC0).
+Every picture then goes through the same cheap camera: scaled down, over-sharpened, washed out, noisy and badly compressed. The vacuum's also get the dark round edge of its lens.
 
-## Changing it
+The 3D models, textures and lighting in the room are from [Poly Haven](https://polyhaven.com) (CC0). The letters on the footage are a 5 × 7 dot font drawn for this site.
 
-- `data/captcha-room.json` holds where each thing sits in the ceiling picture, as fractions of its width. The vacuum steers by it, so update it if a picture moves.
-- `components/captcha/vacuum.ts` works in metres. The floor is 4.6 m square.
-- The sixteen squares are numbered left to right, top to bottom. What is in each one is listed in `lib/captcha.ts`, which is also what the export uses for its labels.
-- Give the video model a first and a last picture. With only a first picture it tends to wander off.
-- Don't write "drone" in a prompt for footage from a drone. The model will put a drone in the shot.
+## Adding a picture
+
+1. Make a 240 × 240 snapshot and save it as `public/images/captcha/{round}/tile-{id}.webp`.
+2. Add `[id, what is in it]` to the round in `lib/captcha.ts`.
+3. Add what happens if it's picked to `components/captcha/stories.ts`, plus a 400 × 400 clip (`{round}/{id}.mp4`) or cut-out (`{round}/in-{id}.webp`, full frame, transparent) if the story needs one.
+
+Leave text out of the pictures. The player writes the camera name and clock itself.
+
+## What worked
+
+- Ask for one change to an existing picture instead of describing the whole scene again.
+- Never name the thing holding the camera. Write "robot" and the model puts a second robot in front of you.
+- Check each snapshot at the size it's shown. If it isn't obvious in half a second at 95 pixels wide, replace it.
 
 `export.mjs` downloads the saved answers. See the main README.
