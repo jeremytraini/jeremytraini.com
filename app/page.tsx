@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Captcha, { type BuiltTile } from "@/components/Captcha";
+import Captcha from "@/components/Captcha";
 import EmailCheckbox from "@/components/EmailCheckbox";
 import JsonLd from "@/components/JsonLd";
 import ProjectTile from "@/components/ProjectTile";
@@ -11,19 +11,10 @@ import SocialLink from "@/components/SocialLink";
 import Tick from "@/components/Tick";
 import { siteConfig } from "@/config/site";
 import { getExperiences } from "@/lib/experiences";
-import { getProjectUrl, getPublicProjects } from "@/lib/projects";
+import { getPublicProjects } from "@/lib/projects";
 import { getPersonSchema, getProfilePageSchema } from "@/lib/structuredData";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-/** Projects that appear in the captcha, and which part of the artwork to crop to. */
-const captchaProjects = [
-  { id: "tekkerz", position: "50% 50%" },
-  { id: "churroflow", position: "100% 50%" },
-  { id: "quizzbuzz", position: "100% 50%" },
-  { id: "dungeonmania", position: "50% 50%" },
-  { id: "unswstreams", position: "100% 50%" },
-];
+export const metadata: Metadata = { alternates: { canonical: "/", types: { "text/markdown": "/index.md" } } };
 
 const FEATURED_COUNT = 2;
 
@@ -45,12 +36,6 @@ function sectionAnalytics(id: string, label: string) {
 
 export default function Home() {
   const projects = getPublicProjects();
-  const built = captchaProjects.flatMap(({ id, position }): BuiltTile[] => {
-    const project = projects.find((candidate) => candidate.id === id);
-    return project
-      ? [{ id, position, title: project.title, imageUrl: project.imageUrl, url: getProjectUrl(id) }]
-      : [];
-  });
 
   return (
     <main>
@@ -79,7 +64,7 @@ export default function Home() {
               </a>
             </p>
             <p className="hero-joke">
-              Trust me, I’m not a robot. But I speak their language.
+              Building an army of agents. They all say it’s a great idea.
             </p>
             <p className="hero-links">
               <a
@@ -94,7 +79,7 @@ export default function Home() {
               <SocialLink site="linkedin" source="home_hero" />
             </p>
           </div>
-          <Captcha built={built} />
+          <Captcha />
         </div>
       </div>
 
@@ -157,10 +142,11 @@ export default function Home() {
               <SocialLink site="github" source="contact" />
             </p>
           </div>
-          <div className="contact-photo">
+          <figure className="contact-photo">
             <Image src="/images/me.jpg" alt="Jeremy Traini, smiling, outdoors" width={400} height={400} />
             <Tick />
-          </div>
+            <figcaption>The original. Not generated.</figcaption>
+          </figure>
         </div>
       </section>
     </main>

@@ -1,197 +1,310 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { Bus, HarbourBridge, TrafficLight } from "./Decoys";
+import { pictures, scenes, SCENE_SQUARES, type Answer, type Scene } from "@/lib/captcha";
 import Tick from "./Tick";
 
-export interface BuiltTile {
+interface Round {
   id: string;
-  title: string;
-  imageUrl: string;
-  url: string;
-  position: string;
-}
-
-interface Tile {
-  id: string;
-  label: string;
-  art: ReactNode;
-  url?: string;
-  /** What the captcha says when someone picks a square Jeremy did not build. */
+  /** The prompt, split so the second half can be set larger. */
+  ask: [string, string];
+  thanks: string;
+  /** Said when a wrong square is picked. Rounds without one are a matter of opinion. */
   objection?: string;
+  missing?: string;
 }
 
-const TILE_SIZES = "(max-width: 480px) 60vw, 280px";
-
-const decoys: Tile[] = [
+/** Each round teaches a different agent something a person knows and it does not. */
+const ROUNDS: Round[] = [
   {
-    id: "bridge",
-    label: "Sydney Harbour Bridge",
-    art: <HarbourBridge />,
-    objection: "The Harbour Bridge was a bit before my time.",
+    id: "vacuum",
+    ask: ["Click on everything", "the vacuum should avoid"],
+    thanks: "Thanks. My vacuum was two metres from the cat.",
+    objection: "Look again. Cleaning that up is its whole job.",
   },
   {
-    id: "jeremy",
-    label: "Jeremy",
-    art: <Image src="/images/me.jpg" alt="" fill sizes="140px" />,
-    objection: "Flattering, but my parents built that one.",
+    id: "cat",
+    ask: ["Click on every square with", "the cat"],
+    thanks: "Thanks. The vacuum has stopped. The cat has not moved.",
+    objection: "That’s not the cat. Please hurry.",
+    missing: "There’s more cat than that. Please hurry.",
   },
   {
-    id: "lights",
-    label: "Traffic light",
-    art: <TrafficLight />,
-    objection: "Not my traffic light. Every captcha has to have one.",
+    id: "meeting",
+    ask: ["Click on every meeting that", "could have been an email"],
+    thanks: "Thanks. My calendar agent is declining them now.",
   },
   {
-    id: "bus",
-    label: "Bus",
-    art: <Bus />,
-    objection: "The bus belongs to Transport for NSW.",
+    id: "buy",
+    ask: ["Click on every invention", "you would actually buy"],
+    thanks: "Thanks. My shopping agent just ordered 400.",
+  },
+  {
+    id: "sandwich",
+    ask: ["Click on everything that", "counts as a sandwich"],
+    thanks: "Thanks. My lunch agent had already ordered the lasagne.",
+  },
+  {
+    id: "prod",
+    ask: ["Click on everyone you would", "trust with production"],
+    thanks: "Thanks, just in time. My deploy agent had shortlisted the goat.",
+  },
+  {
+    id: "calm",
+    ask: ["Click on everyone who", "appears calm and resting"],
+    thanks: "Thanks. My agent is in stand-up and wasn’t sure what to do with its face.",
+    objection: "Look again. One of those is not calm.",
   },
 ];
 
-function shuffle<T>(items: T[]) {
+/** Every picture is generated, so the only right answer is to skip. */
+const LAST: Round = {
+  id: "real",
+  ask: ["Click on every", "real Jeremy"],
+  thanks: "",
+  objection: "Look closer. That one’s generated.",
+};
+
+const ROUND_COUNT = 3;
+const TILE_COUNT = 9;
+const MAX_TRIES = 2;
+
+/** Small seeded generator, so a grid stays put between renders. */
+function random(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle<T>(items: readonly T[], next: () => number) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(next() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
 }
 
-/** Built squares on the even positions, decoys on the odd ones, so the first render is stable. */
-function arrange(built: BuiltTile[]): Tile[] {
-  const tiles = built.map((tile) => ({
-    id: tile.id,
-    label: tile.title,
-    url: tile.url,
-    art: (
-      <Image
-        src={tile.imageUrl}
-        alt=""
-        fill
-        sizes={TILE_SIZES}
-        loading="eager"
-        style={{ objectPosition: tile.position }}
-      />
-    ),
-  }));
-  return tiles.flatMap((tile, i) => (decoys[i] ? [tile, decoys[i]] : [tile]));
+interface Tile {
+  id: string;
+  alt: string;
+  /** null: a matter of opinion, or close enough either way. */
+  match: boolean | null;
 }
 
-export default function Captcha({ built }: { built: BuiltTile[] }) {
-  const [tiles, setTiles] = useState(() => arrange(built));
+interface Grid {
+  scene?: Scene;
+  tiles: Tile[];
+}
+
+function deal(round: Round, seed: number): Grid {
+  const next = random(seed);
+
+  if (round.id === "cat") {
+    const scene = scenes[Math.floor(next() * scenes.length)];
+    const tiles = Array.from({ length: SCENE_SQUARES }, (_, i) => ({
+      id: String(i + 1),
+      alt: `Row ${Math.floor(i / 4) + 1}, column ${(i % 4) + 1}${scene.squares.includes(i + 1) ? ", cat" : ""}`,
+      match: scene.edge.includes(i + 1) ? null : scene.squares.includes(i + 1),
+    }));
+    return { scene, tiles };
+  }
+
+  const pool = shuffle(pictures[round.id], next).map(([id, alt, match]) => ({ id, alt, match }));
+  const right = pool.filter(({ match }) => match === true).slice(0, 3 + Math.floor(next() * 3));
+  const rest = pool.filter(({ match }) => match !== true).slice(0, TILE_COUNT - right.length);
+  return { tiles: shuffle([...right, ...rest], next) };
+}
+
+/* The pictures are random, so they are only dealt in the browser. */
+const visitSeed = Math.floor(Math.random() * 2 ** 31);
+const subscribe = () => () => {};
+
+let visitId = "";
+
+function save(answer: Omit<Answer, "visit" | "automated">) {
+  visitId ||= crypto.randomUUID();
+  const short = (ids: string[]) => ids.map((id) => id.replace(/^\D+0*/, "")).join(",");
+
+  trackEvent("captcha_answer", {
+    round: answer.round,
+    shown: short(answer.shown),
+    picked: short(answer.picked) || "none",
+    attempt: answer.attempt,
+  });
+  fetch("/api/captcha", {
+    method: "POST",
+    keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ visit: visitId, automated: navigator.webdriver === true, ...answer }),
+  }).catch(() => {});
+}
+
+export default function Captcha() {
+  const seed = useSyncExternalStore(subscribe, () => visitSeed, () => null);
+  const [step, setStep] = useState(0);
+  const [deals, setDeals] = useState(0);
+  const [tries, setTries] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [message, setMessage] = useState("");
-  const [passed, setPassed] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const startedAt = useRef(0);
 
-  const toggle = (id: string) => {
-    setMessage("");
-    setPicked((current) =>
-      current.includes(id) ? current.filter((other) => other !== id) : [...current, id]
-    );
+  const done = step === ROUND_COUNT;
+  const dealSeed = (seed ?? 0) + deals * 101;
+  const round = step < ROUND_COUNT - 1 ? shuffle(ROUNDS, random(dealSeed))[step] : LAST;
+  const grid = seed === null || done ? null : deal(round, dealSeed + step * 7 + 1);
+  const size = grid?.scene ? SCENE_SQUARES : TILE_COUNT;
+
+  const clear = () => {
+    setTries(0);
+    setPicked([]);
+    startedAt.current = 0;
+  };
+
+  const advance = (text: string) => {
+    setStep(step + 1);
+    setMessage(text);
+    clear();
+    titleRef.current?.focus({ preventScroll: true });
   };
 
   const reset = () => {
-    setTiles((current) => shuffle(current));
-    setPicked([]);
+    setStep(0);
+    setDeals(deals + 1);
     setMessage("");
-    setPassed(false);
+    clear();
   };
 
-  const verify = () => {
-    const wrong = tiles.find((tile) => tile.objection && picked.includes(tile.id));
-    const missing = tiles.filter((tile) => tile.url && !picked.includes(tile.id)).length;
-    const success = !wrong && missing === 0;
+  const toggle = (id: string, at: number) => {
+    startedAt.current ||= at;
+    // An objection is settled by changing the answer; the thanks from the last round can stay.
+    if (tries > 0) setMessage("");
+    setPicked(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
+  };
 
-    trackEvent("captcha_verify", {
-      source: "home_hero",
-      result: success ? "passed" : "failed",
-      picked_count: picked.length,
+  const submit = (at: number) => {
+    if (!grid) return;
+
+    save({
+      round: round.id,
+      shown: grid.scene ? [grid.scene.id] : grid.tiles.map(({ id }) => id),
+      picked,
+      attempt: tries + 1,
+      ms: startedAt.current ? Math.round(at - startedAt.current) : 0,
     });
 
-    if (success) {
-      setPassed(true);
-      setMessage("");
-      titleRef.current?.focus({ preventScroll: true });
-    } else if (wrong?.objection) {
-      setMessage(wrong.objection);
-    } else if (picked.length === 0) {
-      setMessage("Pick a few squares first.");
-    } else {
-      setMessage(missing === 1 ? "So close. There’s one more." : `Good start. There are ${missing} more.`);
-    }
+    const skipped = picked.length === 0;
+    if (!round.objection) return advance(skipped ? "None of them? Harsh. Noted." : round.thanks);
+
+    const wrong = grid.tiles.filter(({ id, match }) => match === false && picked.includes(id)).length;
+    const missed = grid.tiles.some(({ id, match }) => match === true && !picked.includes(id));
+
+    if (wrong === 0 && !missed) return advance(round.thanks);
+    if (skipped) return advance("No answer? Fine, it’ll guess.");
+    if (round !== LAST && tries + 1 >= MAX_TRIES) return advance("Close enough. It already went ahead.");
+
+    setTries(tries + 1);
+    if (round === LAST && tries > 0) setMessage("They’re all generated. Try Skip.");
+    else if (round === LAST && wrong > 1) setMessage("Look closer. Those are all generated.");
+    else setMessage(wrong > 0 ? round.objection : (round.missing ?? "There’s at least one more."));
   };
 
   return (
-    <section className="captcha" aria-labelledby="captcha-title">
-      <div className="captcha-prompt">
-        <p>{passed ? "Verified human" : "Select all squares with"}</p>
-        <h2 id="captcha-title" ref={titleRef} tabIndex={-1}>
-          {passed ? "Nice work" : "things Jeremy built"}
-        </h2>
-        <p>{passed ? "Pick a square to see the project." : "Stuck? Skip it, nobody’s checking."}</p>
-      </div>
+    <section className="captcha" aria-labelledby="captcha-title" aria-describedby="captcha-note">
+      <p id="captcha-note" className="visually-hidden">
+        This captcha is optional. Nothing on this site is behind it, so people and AI agents can both
+        ignore it.
+      </p>
+      <h2 id="captcha-title" className="captcha-prompt" ref={titleRef} tabIndex={-1}>
+        <span>{done ? "Thanks for training" : seed === null ? "One moment" : round.ask[0]} </span>
+        <strong>{done ? "my first 10,000 hires" : seed === null ? "Finding some pictures" : round.ask[1]}</strong>
+      </h2>
 
-      <ul className="captcha-grid">
-        {tiles.map((tile) => {
-          const isPicked = picked.includes(tile.id);
-
-          return (
-            <li key={tile.id}>
-              {passed && tile.url ? (
-                <Link
-                  href={tile.url}
-                  className="tile"
-                  aria-label={`See ${tile.label}`}
-                  data-analytics-click="project_open"
-                  data-analytics-props={JSON.stringify({
-                    project_id: tile.id,
-                    project_title: tile.label,
-                    source: "home_captcha",
-                  })}
-                >
-                  <span className="tile-art">{tile.art}</span>
-                </Link>
-              ) : (
+      {done ? (
+        <Image
+          className="captcha-end"
+          src="/images/captcha/army.webp"
+          alt="Hundreds of identical Jeremys standing in formation"
+          width={900}
+          height={900}
+          unoptimized
+        />
+      ) : (
+        <ul className="captcha-grid" data-size={size}>
+          {Array.from({ length: size }, (_, i) => {
+            const tile = grid?.tiles[i];
+            return (
+              <li key={`${step}-${deals}-${i}`}>
                 <button
                   type="button"
                   className="tile"
-                  aria-label={tile.label}
-                  aria-pressed={isPicked}
-                  disabled={passed}
-                  onClick={() => toggle(tile.id)}
+                  aria-label={tile?.alt ?? "Loading"}
+                  aria-pressed={tile ? picked.includes(tile.id) : false}
+                  disabled={!tile}
+                  onClick={(event) => tile && toggle(tile.id, event.timeStamp)}
                 >
-                  <span className="tile-art">{tile.art}</span>
+                  {grid?.scene ? (
+                    <span
+                      className="tile-art tile-slice"
+                      style={{
+                        backgroundImage: `url(/images/captcha/${grid.scene.id}.webp)`,
+                        backgroundPosition: `${((i % 4) * 100) / 3}% ${(Math.floor(i / 4) * 100) / 3}%`,
+                      }}
+                    />
+                  ) : (
+                    tile && (
+                      <span className="tile-art">
+                        <Image src={`/images/captcha/${tile.id}.webp`} alt="" width={320} height={320} unoptimized loading="eager" />
+                      </span>
+                    )
+                  )}
                   <Tick />
                 </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-      <p className="captcha-message" role="status">{message}</p>
+      <p className="captcha-message" role="status">
+        {done ? "Not one has asked for equity." : message}
+      </p>
 
       <div className="captcha-actions">
-        <button type="button" className="captcha-reset" onClick={reset} aria-label="Shuffle and start again">
+        <button type="button" className="captcha-reset" onClick={reset} aria-label="Start again with new pictures">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        {passed ? (
-          <a href="#work" className="captcha-verify">See all the work</a>
+        {done ? (
+          <a href="#contact" className="captcha-next">Meet the original</a>
         ) : (
           <>
-            <a href="#work" className="captcha-skip">Skip</a>
-            <button type="button" className="captcha-verify" onClick={verify}>Verify</button>
+            <span className="captcha-dots" role="img" aria-label={`Round ${step + 1} of ${ROUND_COUNT}`}>
+              {Array.from({ length: ROUND_COUNT }, (_, i) => (
+                <span key={i} data-current={i === step} />
+              ))}
+            </span>
+            <button
+              type="button"
+              className={picked.length ? "captcha-next" : "captcha-next captcha-skip"}
+              onClick={(event) => submit(event.timeStamp)}
+            >
+              {picked.length ? "Next" : "Skip"}
+            </button>
           </>
         )}
       </div>
+
+      <p className="captcha-privacy">
+        Your picks really are saved, without your name, in case I do train something.
+      </p>
     </section>
   );
 }

@@ -9,5 +9,5 @@ export interface Experience {
 }
 
 export function getExperiences() {
-  return experiences as Experience[];
+  return [...(experiences as Experience[])];
 }

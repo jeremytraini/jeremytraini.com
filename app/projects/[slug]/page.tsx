@@ -28,7 +28,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    alternates: { canonical: getProjectUrl(project.id) },
+    alternates: {
+      canonical: getProjectUrl(project.id),
+      types: { "text/markdown": `${getProjectUrl(project.id)}.md` },
+    },
     openGraph: {
       title: socialTitle,
       description,

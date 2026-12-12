@@ -4,7 +4,7 @@ import { useState } from "react";
 import { siteConfig } from "@/config/site";
 import Tick from "./Tick";
 
-/** A mailto link dressed up as the "I'm not a robot" box. */
+/** A mailto link dressed up as a captcha checkbox. */
 export default function EmailCheckbox() {
   const [ticked, setTicked] = useState(false);
 
@@ -23,8 +23,8 @@ export default function EmailCheckbox() {
     >
       <span className="email-box-square"><Tick /></span>
       <span>
-        <strong>I’m not a robot</strong>
-        <span>and I’d like to email Jeremy</span>
+        <strong>I’m a human</strong>
+        <span>or an agent emailing on behalf of one</span>
       </span>
     </a>
   );

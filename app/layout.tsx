@@ -74,13 +74,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-AU" className={gabarito.variable} data-scroll-behavior="smooth">
       <body>
+        <link rel="describedby" href="/llms.txt" type="text/plain" />
         <JsonLd data={getWebsiteSchema()} />
         <AnalyticsObserver />
         {children}
         <footer className="site-footer sheet">
           <div className="wrap">
             <p>© {new Date().getFullYear()} Jeremy Traini</p>
-            <p>Sydney, Australia</p>
+            <p>
+              Reading this for someone else? Try <a href="/llms.txt">llms.txt</a>
+            </p>
           </div>
         </footer>
         <SpeedInsights />

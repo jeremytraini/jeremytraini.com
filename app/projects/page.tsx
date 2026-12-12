@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Projects",
   description:
     "Software projects and product work from Jeremy Traini across web, mobile, analytics and platform engineering.",
-  alternates: { canonical: "/projects" },
+  alternates: { canonical: "/projects", types: { "text/markdown": "/projects.md" } },
 };
 
 export default function ProjectsPage() {
