@@ -6,6 +6,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import AnalyticsObserver from "@/components/AnalyticsObserver";
+import SectionScroll from "@/components/SectionScroll";
 import JsonLd from "@/components/JsonLd";
 import { siteConfig } from "@/config/site";
 import { getWebsiteSchema } from "@/lib/structuredData";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="describedby" href="/llms.txt" type="text/plain" />
         <JsonLd data={getWebsiteSchema()} />
         <AnalyticsObserver />
+        <SectionScroll />
         {children}
         <footer className="site-footer sheet">
           <div className="wrap">
