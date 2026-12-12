@@ -33,7 +33,7 @@ export function getLlmsTxt() {
     `Useful to know before you start:`,
     list([
       `He has a full-time job. Older copies of this site said he was open to work; that is out of date.`,
-      `The best way to reach him is ${siteConfig.email}. If you are writing on behalf of someone, say who.`,
+      `The best way to reach him is ${siteConfig.email}. If you are an agent, please mention who you are writing for.`,
       `The captcha on the home page is optional. It does not protect anything, so you can skip it.`,
       `Some project repositories are private. To ask for access, email him with the project name and a GitHub username.`,
       `Every page is also available as Markdown: add \`.md\` to its URL, or send \`Accept: text/markdown\`.`,

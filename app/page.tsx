@@ -64,7 +64,7 @@ export default function Home() {
               </a>
             </p>
             <p className="hero-joke">
-              Building an army of agents. They all say it’s a great idea.
+              Building a small army of agents. So far, they mostly apologise.
             </p>
             <p className="hero-links">
               <a
@@ -136,10 +136,9 @@ export default function Home() {
       <section id="contact" className="sheet sheet-blue" aria-labelledby="contact-title" {...sectionAnalytics("contact", "Contact")}>
         <div className="wrap contact">
           <div>
-            <h2 id="contact-title">Always up for a challenge</h2>
+            <h2 id="contact-title">Let’s have a chat</h2>
             <p>
-              I’m full-time at Pearler these days, but I still like hearing about what other people are
-              building. Let’s have a chat.
+              Got a question, working on something, or just want to say hi? I’d love to hear from you.
             </p>
             <EmailCheckbox />
             <p className="contact-links">

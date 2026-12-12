@@ -2,103 +2,89 @@
 
 import Image from "next/image";
 import { useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 import { trackEvent } from "@/lib/analytics";
-import {
-  airspaces, messages, pictures, scenes, screenIds, SCENE_SQUARES,
-  type Airspace, type Answer, type Message, type ScreenId,
-} from "@/lib/captcha";
-import Drone, { flightPath } from "./captcha/Drone";
-import PictureGrid, { type Tile } from "./captcha/PictureGrid";
-import Reply from "./captcha/Reply";
-import ScreenView, { screens } from "./captcha/Screens";
+import { pictures, scenes, SCENE_SQUARES, type Answer } from "@/lib/captcha";
+import Tick from "./Tick";
 
-interface Wording {
-  /** The prompt, split so the second half can be set larger. */
-  ask: [string, string];
-  thanks: string;
-  skipped: string;
-}
-
-interface PictureWording extends Wording {
+interface Question {
   id: string;
-  /** Said when a wrong square is picked. Rounds without one are a matter of opinion. */
-  objection?: string;
-  missing?: string;
+  /** The question, split so the second half can be set larger. */
+  ask: [string, string];
+  /** Which agent it was for: "Thanks for training…" */
+  agent: string;
+  /** What that agent then did, under a picture of it. */
+  result: string;
+  /** Describes the picture. */
+  alt: string;
 }
 
-/* Each question teaches a different agent something a person knows and it does not.
-   None of them can be failed: after two misses the answer is shown, or it moves on. */
-
-const DRONE: Wording = {
-  ask: ["Guide the drone safely", "to the blue tick"],
-  thanks: "Thanks. That parcel had been circling since Tuesday.",
-  skipped: "No problem. It has nine minutes of battery left.",
-};
-
-const SCREEN: Wording = {
-  ask: ["One thing here is broken.", "Click on the bug"],
-  thanks: "Thanks. My QA agent had already approved that one.",
-  skipped: "Skipped. Shipping it, then.",
-};
-
-const REPLY: Wording = {
-  ask: ["Click on the reply", "you would send"],
-  thanks: "Thanks. My inbox agent was about to reply all.",
-  skipped: "Left on read. Noted.",
-};
-
-const PICTURES: PictureWording[] = [
+/* One question, then straight to the joke. There are no wrong answers, so nobody can get stuck. */
+const QUESTIONS: Question[] = [
   {
     id: "vacuum",
     ask: ["Click on everything", "the vacuum should avoid"],
-    thanks: "Thanks. My vacuum was two metres from the cat.",
-    skipped: "No answer? Fine, it’ll guess.",
-    objection: "Look again. Cleaning that up is its whole job.",
+    agent: "my robot vacuum",
+    result: "Just in time. They’ve met.",
+    alt: "A robot vacuum nose to nose with a large, unimpressed ginger cat",
   },
   {
     id: "cat",
     ask: ["Click on every square with", "the cat"],
-    thanks: "Thanks. The vacuum has stopped. The cat has not moved.",
-    skipped: "No answer? Fine, it’ll guess.",
-    objection: "That’s not the cat. Please hurry.",
-    missing: "There’s more cat than that. Please hurry.",
+    agent: "my robot vacuums",
+    result: "They found the cat. They report to it now.",
+    alt: "Rows of robot vacuums wearing lanyards, with a ginger cat sitting at the front",
+  },
+  {
+    id: "landing",
+    ask: ["Click on everywhere", "the drone could land"],
+    agent: "my delivery drone",
+    result: "It landed! I’ve written to the bride.",
+    alt: "A delivery drone crash-landed on top of a wedding cake while the guests stare",
+  },
+  {
+    id: "road",
+    ask: ["Click on everything", "the car should stop for"],
+    agent: "my self-driving car",
+    result: "Great, it stopped. It’s been there since Tuesday.",
+    alt: "A small self-driving car waiting at a crossing for a very long line of ducklings",
   },
   {
     id: "meeting",
     ask: ["Click on every meeting that", "could have been an email"],
-    thanks: "Thanks. My calendar agent is declining them now.",
-    skipped: "None of them? You must be a manager.",
+    agent: "my calendar agent",
+    result: "It cancelled them all. Now it’s lonely.",
+    alt: "A small robot sitting alone at a huge empty boardroom table",
   },
   {
     id: "buy",
     ask: ["Click on every invention", "you would actually buy"],
-    thanks: "Thanks. My shopping agent just ordered 400.",
-    skipped: "None of them? Harsh. Noted.",
+    agent: "my shopping agent",
+    result: "I wanted one goose lamp. These are geese.",
+    alt: "A small house behind a mountain of parcels, with rows of white geese on the lawn",
   },
   {
     id: "sandwich",
     ask: ["Click on everything that", "counts as a sandwich"],
-    thanks: "Thanks. My lunch agent had already ordered the lasagne.",
-    skipped: "None of them? Harsh. Noted.",
+    agent: "my lunch agent",
+    result: "It made me one. That was my laptop.",
+    alt: "A robot in a chef’s hat proudly serving a sandwich with a laptop in it",
   },
   {
     id: "prod",
     ask: ["Click on everyone you would", "trust with production"],
-    thanks: "Thanks, just in time. My deploy agent had shortlisted the goat.",
-    skipped: "None of them? Wise.",
+    agent: "my hiring agent",
+    result: "It went with the goat. Honestly, better than me.",
+    alt: "A goat in a headset and lanyard at a keyboard, while every server behind it flashes red",
   },
 ];
 
-type Task =
-  | { kind: "pictures"; wording: PictureWording; tiles: Tile[]; sceneId?: string }
-  | { kind: "drone"; wording: Wording; airspace: Airspace }
-  | { kind: "screen"; wording: Wording; screenId: ScreenId }
-  | { kind: "reply"; wording: Wording; message: Message; flipped: boolean };
-
-const ROUND_COUNT = 3;
 const TILE_COUNT = 9;
-const MAX_MISSES = 2;
-const MAX_MOVES = 80;
+
+interface Tile {
+  id: string;
+  alt: string;
+}
 
 /** Small seeded generator, so a question stays put between renders. */
 function random(seed: number) {
@@ -119,52 +105,27 @@ function shuffle<T>(items: readonly T[], next: () => number) {
   return result;
 }
 
-function dealPictures(next: () => number): Task {
-  const [wording] = shuffle(PICTURES, next);
+/** Works through every question before repeating one. */
+function deal(seed: number, turn: number): { question: Question; tiles: Tile[]; sceneId?: string } {
+  const question = shuffle(QUESTIONS, random(seed))[turn % QUESTIONS.length];
+  const next = random(seed + turn + 1);
 
-  if (wording.id === "cat") {
-    const [scene] = shuffle(scenes, next);
-    const tiles = Array.from({ length: SCENE_SQUARES }, (_, i) => ({
-      id: String(i + 1),
-      alt: `Row ${Math.floor(i / 4) + 1}, column ${(i % 4) + 1}${scene.squares.includes(i + 1) ? ", cat" : ""}`,
-      match: scene.edge.includes(i + 1) ? null : scene.squares.includes(i + 1),
-    }));
-    return { kind: "pictures", wording, tiles, sceneId: scene.id };
+  if (question.id !== "cat") {
+    const tiles = shuffle(pictures[question.id], next).slice(0, TILE_COUNT);
+    return { question, tiles: tiles.map(([id, alt]) => ({ id, alt })) };
   }
 
-  const pool = shuffle(pictures[wording.id], next).map(([id, alt, match]) => ({ id, alt, match }));
-  const right = pool.filter(({ match }) => match === true).slice(0, 3 + Math.floor(next() * 3));
-  const rest = pool.filter(({ match }) => match !== true).slice(0, TILE_COUNT - right.length);
-  return { kind: "pictures", wording, tiles: shuffle([...right, ...rest], next) };
+  const [scene] = shuffle(scenes, next);
+  const tiles = Array.from({ length: SCENE_SQUARES }, (_, i) => ({
+    id: String(i + 1),
+    alt: `Row ${Math.floor(i / 4) + 1}, column ${(i % 4) + 1}${scene.squares.includes(i + 1) ? ", cat" : ""}`,
+  }));
+  return { question, tiles, sceneId: scene.id };
 }
 
-/** Three questions, each of a different kind. */
-function deal(seed: number): Task[] {
-  const next = random(seed);
-  const all: Task[] = [
-    dealPictures(next),
-    { kind: "drone", wording: DRONE, airspace: shuffle(airspaces, next)[0] },
-    { kind: "screen", wording: SCREEN, screenId: shuffle(screenIds, next)[0] },
-    { kind: "reply", wording: REPLY, message: shuffle(messages, next)[0], flipped: next() < 0.5 },
-  ];
-  return shuffle(all, next).slice(0, ROUND_COUNT);
-}
+const ending = (question: Question) => `/images/captcha/end-${question.id}.webp`;
 
-/** How a question is named in a saved answer. */
-function describe(task: Task): Pick<Answer, "round" | "shown"> {
-  switch (task.kind) {
-    case "pictures":
-      return { round: task.wording.id, shown: task.sceneId ? [task.sceneId] : task.tiles.map(({ id }) => id) };
-    case "drone":
-      return { round: "drone", shown: [task.airspace.id] };
-    case "screen":
-      return { round: "screen", shown: [task.screenId] };
-    case "reply":
-      return { round: "reply", shown: [task.message.id] };
-  }
-}
-
-/* The questions are random, so they are only dealt in the browser. */
+/* The question is random, so it is only dealt in the browser. */
 const visitSeed = Math.floor(Math.random() * 2 ** 31);
 const subscribe = () => () => {};
 
@@ -173,14 +134,12 @@ let visitId = "";
 function save(answer: Omit<Answer, "visit" | "automated">) {
   visitId ||= crypto.randomUUID();
   const automated = navigator.webdriver === true;
-  // Analytics cuts values off at 100 characters.
-  const short = (ids: string[]) => ids.map((id) => id.replace(/^[a-z]+-0*/, "")).join(",").slice(0, 100);
+  const short = (ids: string[]) => ids.map((id) => id.replace(/^\D+0*/, "")).join(",");
 
   trackEvent("captcha_answer", {
-    round: answer.round,
+    question: answer.question,
     shown: short(answer.shown),
     picked: short(answer.picked) || "none",
-    attempt: answer.attempt,
     automated,
   });
   fetch("/api/captcha", {
@@ -193,100 +152,45 @@ function save(answer: Omit<Answer, "visit" | "automated">) {
 
 export default function Captcha() {
   const seed = useSyncExternalStore(subscribe, () => visitSeed, () => null);
-  const [step, setStep] = useState(0);
-  const [deals, setDeals] = useState(0);
-  const [tries, setTries] = useState(0);
+  const [turn, setTurn] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
-  const [settled, setSettled] = useState(false);
-  const [message, setMessage] = useState("");
+  const [done, setDone] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const startedAt = useRef(0);
 
-  const done = step === ROUND_COUNT;
-  const task = seed === null || done ? null : deal(seed + deals * 101)[step];
-  const ready = settled || (picked.length > 0 && (task?.kind === "pictures" || task?.kind === "reply"));
-
-  const clear = () => {
-    setTries(0);
-    setPicked([]);
-    setSettled(false);
-    startedAt.current = 0;
-  };
-
-  const advance = (text: string) => {
-    setStep(step + 1);
-    setMessage(text);
-    clear();
-    titleRef.current?.focus({ preventScroll: true });
-  };
-
-  const reset = () => {
-    setStep(0);
-    setDeals(deals + 1);
-    setMessage("");
-    clear();
-  };
+  const dealt = seed === null ? null : deal(seed, turn);
+  const size = dealt?.tiles.length ?? TILE_COUNT;
+  const [small, large] = !dealt
+    ? ["One moment", "Finding some pictures"]
+    : done
+      ? ["Thanks for training", dealt.question.agent]
+      : dealt.question.ask;
 
   const pick = (id: string, at: number) => {
-    if (!task || settled) return;
+    if (!dealt) return;
     startedAt.current ||= at;
-
-    if (task.kind === "pictures") {
-      // An objection is settled by changing the answer; the thanks from the last round can stay.
-      if (tries > 0) setMessage("");
-      setPicked(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
-      return;
-    }
-
-    if (task.kind === "reply") {
-      setPicked([id]);
-      return;
-    }
-
-    const picks = [...picked, id].slice(-MAX_MOVES);
-    setPicked(picks);
-
-    if (task.kind === "drone") {
-      const obstacle = task.airspace.avoid[id];
-      const landed = flightPath(task.airspace, picks).at(-1) === task.airspace.goal;
-      setSettled(landed);
-      setMessage(landed ? "Landed." : obstacle ? `Careful, that’s ${obstacle}. Go around.` : "");
-      return;
-    }
-
-    const { bug, why } = screens[task.screenId];
-    if (bug.includes(id)) {
-      setSettled(true);
-      setMessage(`Found it. ${why}`);
-    } else if (picks.length >= MAX_MISSES) {
-      setSettled(true);
-      setMessage(`It was this one. ${why}`);
-    } else {
-      setMessage("That one’s fine. Try something else.");
-    }
+    preload(ending(dealt.question), { as: "image" });
+    setPicked(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
   };
 
   const submit = (at: number) => {
-    if (!task) return;
-
+    if (!dealt) return;
     save({
-      ...describe(task),
+      question: dealt.question.id,
+      shown: dealt.sceneId ? [dealt.sceneId] : dealt.tiles.map(({ id }) => id),
       picked,
-      attempt: tries + 1,
       ms: startedAt.current ? Math.round(at - startedAt.current) : 0,
     });
+    setDone(true);
+    titleRef.current?.focus({ preventScroll: true });
+  };
 
-    const { wording } = task;
-    if (!ready) return advance(wording.skipped);
-    if (task.kind !== "pictures" || !task.wording.objection) return advance(wording.thanks);
-
-    const wrong = task.tiles.some(({ id, match }) => match === false && picked.includes(id));
-    const missed = task.tiles.some(({ id, match }) => match === true && !picked.includes(id));
-    if (!wrong && !missed) return advance(wording.thanks);
-    if (tries + 1 >= MAX_MISSES) return advance("Close enough. It already went ahead.");
-
-    setTries(tries + 1);
-    setMessage(wrong ? task.wording.objection : (task.wording.missing ?? "There’s at least one more."));
+  const another = () => {
+    setTurn(turn + 1);
+    setPicked([]);
+    setDone(false);
+    startedAt.current = 0;
+    titleRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -296,55 +200,65 @@ export default function Captcha() {
         ignore it.
       </p>
       <h2 id="captcha-title" className="captcha-prompt" ref={titleRef} tabIndex={-1}>
-        <span>{done ? "Thanks for training" : (task?.wording.ask[0] ?? "One moment")} </span>
-        <strong>{done ? "my first 10,000 hires" : (task?.wording.ask[1] ?? "Finding a question")}</strong>
+        <span>{small} </span>
+        <strong>{large}</strong>
       </h2>
 
-      {done && (
-        <Image
-          className="captcha-stage"
-          src="/images/captcha/army.webp"
-          alt="Robots in blue lanyards standing in neat rows that fill an office"
-          width={900}
-          height={900}
-          unoptimized
-        />
+      {done && dealt ? (
+        <Image className="captcha-end" src={ending(dealt.question)} alt={dealt.question.alt} width={900} height={900} unoptimized />
+      ) : (
+        <ul className="captcha-grid" data-size={size}>
+          {Array.from({ length: size }, (_, i) => {
+            const tile = dealt?.tiles[i];
+            return (
+              <li key={`${turn}-${i}`}>
+                <button
+                  type="button"
+                  className="tile"
+                  aria-label={tile?.alt ?? "Loading"}
+                  aria-pressed={tile ? picked.includes(tile.id) : false}
+                  disabled={!tile}
+                  onClick={(event) => tile && pick(tile.id, event.timeStamp)}
+                >
+                  {dealt?.sceneId ? (
+                    <span
+                      className="tile-art tile-slice"
+                      style={{
+                        backgroundImage: `url(/images/captcha/${dealt.sceneId}.webp)`,
+                        backgroundPosition: `${((i % 4) * 100) / 3}% ${(Math.floor(i / 4) * 100) / 3}%`,
+                      }}
+                    />
+                  ) : (
+                    tile && (
+                      <span className="tile-art">
+                        <Image src={`/images/captcha/${tile.id}.webp`} alt="" width={320} height={320} unoptimized loading="eager" />
+                      </span>
+                    )
+                  )}
+                  <Tick />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {!done && !task && <div className="captcha-stage" />}
-      {task?.kind === "pictures" && (
-        <PictureGrid key={`${deals}-${step}`} tiles={task.tiles} sceneId={task.sceneId} picked={picked} onPick={pick} />
-      )}
-      {task?.kind === "drone" && <Drone key={deals} airspace={task.airspace} picked={picked} settled={settled} onPick={pick} />}
-      {task?.kind === "screen" && <ScreenView id={task.screenId} picked={picked} settled={settled} onPick={pick} />}
-      {task?.kind === "reply" && <Reply message={task.message} flipped={task.flipped} picked={picked} onPick={pick} />}
-
-      <p className="captcha-message" role="status">
-        {done ? `${message} Not one has asked for equity.` : message}
-      </p>
 
       <div className="captcha-actions">
-        <button type="button" className="captcha-reset" onClick={reset} aria-label="Start again with new questions">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        <p className="captcha-message" role="status">
+          {done && dealt ? dealt.question.result : "There are no wrong answers."}
+        </p>
         {done ? (
-          <a href="#contact" className="captcha-next">Say hello</a>
+          <button type="button" className="captcha-next" onClick={another}>
+            Another
+          </button>
         ) : (
-          <>
-            <span className="captcha-dots" role="img" aria-label={`Question ${step + 1} of ${ROUND_COUNT}`}>
-              {Array.from({ length: ROUND_COUNT }, (_, i) => (
-                <span key={i} data-current={i === step} />
-              ))}
-            </span>
-            <button
-              type="button"
-              className={ready ? "captcha-next" : "captcha-next captcha-skip"}
-              onClick={(event) => submit(event.timeStamp)}
-            >
-              {ready ? "Next" : "Skip"}
-            </button>
-          </>
+          <button
+            type="button"
+            className={picked.length ? "captcha-next" : "captcha-next captcha-skip"}
+            onClick={(event) => submit(event.timeStamp)}
+          >
+            {picked.length ? "Done" : "None"}
+          </button>
         )}
       </div>
     </section>

@@ -9,12 +9,10 @@ if (!url || !token) {
 }
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url)));
-const { pictures, scenes, airspaces } = read("captcha.json");
-const messages = new Map(read("replies.json").map((message) => [message.id, message]));
+const { pictures, scenes } = read("captcha.json");
 const alt = new Map([
   ...Object.values(pictures).flat().map(([id, text]) => [id, text]),
-  ...[...scenes, ...airspaces].map((photo) => [photo.id, photo.alt]),
-  ...[...messages.values()].map((message) => [message.id, `${message.from}: ${message.text}`]),
+  ...scenes.map((scene) => [scene.id, scene.alt]),
 ]);
 const PAGE = 1000;
 
@@ -29,9 +27,7 @@ for (let start = 0; ; start += PAGE) {
   for (const row of result) {
     const answer = JSON.parse(row);
     const describe = (id) => ({ id, ...(alt.has(id) && { alt: alt.get(id) }) });
-    const replies = messages.get(answer.shown[0])?.replies;
-    const picked = answer.picked.map((id) => (replies ? { id, alt: replies[id - 1] } : describe(id)));
-    console.log(JSON.stringify({ ...answer, shown: answer.shown.map(describe), picked }));
+    console.log(JSON.stringify({ ...answer, shown: answer.shown.map(describe), picked: answer.picked.map(describe) }));
   }
   if (result.length < PAGE) break;
 }

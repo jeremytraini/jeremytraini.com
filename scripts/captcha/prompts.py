@@ -1,7 +1,4 @@
-"""Every picture in the captcha: (key, round, match, alt text, image prompt).
-
-match is True or False where there is a right answer, and None where it is a matter of opinion.
-"""
+"""Every picture in the captcha: (key, question, alt text, image prompt)."""
 import random
 
 rng = random.Random(11)
@@ -10,18 +7,18 @@ ART = ["Claymation still.", "Glossy 3D cartoon render.", "Children's book waterc
 FLOOR = ["on a living room rug", "on a wooden floor", "on a kitchen tile floor", "on a hallway carpet", "on a polished concrete floor"]
 T, _n = [], {}
 
-def add(r, match, alt, prompt):
+def add(r, alt, prompt):
     _n[r] = _n.get(r, 0) + 1
-    T.append((f"{r}-{_n[r]:03d}", r, match, alt, prompt))
+    T.append((f"{r}-{_n[r]:03d}", r, alt, prompt))
 
 def style(art=.2):
     return rng.choice(ART if rng.random() < art else PHOTO)
 
 # --- Robot vacuum: what should it avoid? -------------------------------------------------------
 for a in ["a ginger cat asleep", "a black cat staring", "a grey kitten sitting in a slipper", "three hamsters in a row", "a tortoise", "a hedgehog", "a line of ducklings walking", "a house of cards", "a long domino run", "scattered toy building bricks", "a half-finished jigsaw puzzle", "a tangle of charging cables", "a spilled tin of blue paint", "a puddle of spilled milk and a broken glass", "a wedding cake", "the long train of a wedding dress", "a goldfish bowl", "a stack of important paper documents", "a sleeping dog's tail", "an elaborate sandcastle", "a pair of wired earphones", "a toy train set on tracks", "a lit birthday cake", "a melting ice cream", "a burrito", "an open laptop charging", "a chalk drawing made by a child", "a tower of champagne glasses", "a snake", "a very old vase"]:
-    add("vacuum", True, f"{a[0].upper()+a[1:]} on the floor", f"{a[0].upper()+a[1:]} {rng.choice(FLOOR)}, seen from floor level, centred. {style(.1)}")
+    add("vacuum", f"{a[0].upper()+a[1:]} on the floor", f"{a[0].upper()+a[1:]} {rng.choice(FLOOR)}, seen from floor level, centred. {style(.1)}")
 for a in ["biscuit crumbs", "a large dust bunny", "spilled popcorn", "colourful paper confetti", "spilled dry rice", "dry autumn leaves", "gold glitter", "spilled breakfast cereal", "beach sand", "a drift of dog hair", "pencil shavings", "broken corn chips", "coffee grounds", "spilled flour", "cracker crumbs under a high chair", "pine needles under a Christmas tree", "spilled lentils", "a few cobwebs and dust in a corner", "shredded paper", "potting soil", "sprinkles", "toast crumbs", "sawdust"]:
-    add("vacuum", False, f"{a[0].upper()+a[1:]} on the floor", f"{a[0].upper()+a[1:]} scattered {rng.choice(FLOOR)}, seen from floor level, nothing else on the floor. {style(.1)}")
+    add("vacuum", f"{a[0].upper()+a[1:]} on the floor", f"{a[0].upper()+a[1:]} scattered {rng.choice(FLOOR)}, seen from floor level, nothing else on the floor. {style(.1)}")
 
 # --- Calendar agent: could it have been an email? ----------------------------------------------
 for a, p in [
@@ -36,15 +33,15 @@ for a, p in [
     ("A campfire story", "Friends telling scary stories around a campfire"), ("Meerkats standing to attention", "A row of meerkats standing upright listening to one meerkat"), ("A family dinner argument", "A large family arguing over dinner with a roast chicken"),
     ("A treaty being signed", "Two leaders signing a treaty surrounded by photographers"), ("A dog at the head of a boardroom", "A golden retriever sitting at the head of a boardroom table, executives taking notes"), ("Cavemen around the first wheel", "Cavemen gathered around a newly carved stone wheel"),
     ("A haircut", "A barber giving a man a haircut, mid conversation"), ("Pigeons on a ledge", "A line of pigeons on a window ledge facing one pigeon")]:
-    add("meeting", None, a, f"{p}. {style()}")
+    add("meeting", a, f"{p}. {style()}")
 
 # --- Shopping agent: would you buy it? ----------------------------------------------------------
 for a in ["An umbrella for a dog", "A toaster with a steering wheel", "Shoes with tiny umbrellas on the toes", "A kettle with four legs", "A bicycle with a bathtub instead of a seat", "An alarm clock that pours coffee", "A hat with a built-in fan and solar panel", "A desk that folds into a bed", "A backpack with a window for a cat", "A lamp shaped like a goose", "A keyboard with only three giant keys", "A chair made entirely of bread", "A fork with a motor", "Slippers with headlights", "A pillow with arms that hug you", "A rice cooker shaped like a spaceship", "A suitcase you can ride like a scooter", "A houseplant with its own sunglasses and tiny deck chair", "A shower with a microphone stand", "A toothbrush with twelve heads", "A wristwatch the size of a dinner plate", "A ladder with upholstered steps", "A lunchbox with a combination lock and a siren", "A mug with two handles for two people", "An inflatable office cubicle for the beach", "A coat with forty pockets", "A fridge with a cat door", "A barbecue attached to a bicycle", "A remote control with one button", "A bath mat that looks like a lake with a tiny jetty", "A phone case shaped like a brick", "A pram with monster truck wheels", "A hammock for hamsters", "A teapot with six spouts", "Noise-cancelling headphones for a horse", "A standing desk on a treadmill on a boat"]:
-    add("buy", None, a, f"{a}, a real product, single object centred. {rng.choice(['Studio product photo on a plain coloured background.','Online marketplace listing photo, white background.','Lifestyle advertising photo.','Late-night TV shopping channel still.','Crowdfunding campaign photo.','Candid phone photo.'])}")
+    add("buy", a, f"{a}, a real product, single object centred. {rng.choice(['Studio product photo on a plain coloured background.','Online marketplace listing photo, white background.','Lifestyle advertising photo.','Late-night TV shopping channel still.','Crowdfunding campaign photo.','Candid phone photo.'])}")
 
 # --- Lunch agent: is it a sandwich? -------------------------------------------------------------
 for a in ["A club sandwich", "A hot dog", "A taco", "A cheeseburger", "A burrito cut in half", "A slice of lasagne", "An ice cream sandwich", "A chocolate biscuit with a cream filling", "A toasted cheese sandwich", "A piece of sushi", "A calzone", "A sausage roll", "A bagel with salmon", "A slice of pizza folded in half", "A meat pie", "A plate of dumplings", "A piece of fairy bread", "A stack of pancakes", "An open-faced prawn sandwich on rye", "A croissant with ham", "A spring roll", "A bread bowl full of soup", "A sausage in a slice of white bread with onions", "A quesadilla", "A book with lettuce between the pages", "A person asleep between two mattresses", "A laptop closed on a slice of cheese", "A cat wedged between two sofa cushions", "A panino", "A layered birthday cake", "A banh mi", "A pop-up toaster pastry", "A wrap held together with tape", "Two slices of bread with another slice of bread between them"]:
-    add("sandwich", None, a, f"{a}, centred. {rng.choice(['Fast food menu photo.','Fine dining photo, tiny portion on a huge plate.','Harsh flash snapshot.','Glossy advertising photo, steam.','Candid phone photo on a park bench.','Oil painting, still life.','Claymation still.','1970s cookbook photo.'])}")
+    add("sandwich", a, f"{a}, centred. {rng.choice(['Fast food menu photo.','Fine dining photo, tiny portion on a huge plate.','Harsh flash snapshot.','Glossy advertising photo, steam.','Candid phone photo on a park bench.','Oil painting, still life.','Claymation still.','1970s cookbook photo.'])}")
 
 # --- Deploy agent: who do you trust with production? --------------------------------------------
 for a, p in [
@@ -56,39 +53,40 @@ for a, p in [
     ("A Victorian lady at a computer", "A Victorian lady in a huge dress at a desktop computer"), ("A robot reading a manual", "A worried humanoid robot reading a thick paper instruction manual"), ("Three raccoons in a trench coat", "Three raccoons stacked in one trench coat at an office desk"),
     ("A bomb disposal expert and a laptop", "A bomb disposal expert in heavy armour kneeling in front of an open laptop"), ("A chef stirring cables", "A chef stirring a huge pot full of network cables"), ("A horse on a video call", "A horse wearing a headset in front of a webcam"),
     ("A woman calmly drinking tea in a server room", "A calm woman drinking tea in a tidy server room"), ("A hen sitting on a server", "A hen nesting on top of a server as if it were an egg"), ("A caveman with a stone keyboard", "A caveman chiselling a keyboard out of stone")]:
-    add("prod", None, a, f"{p}. {style(.25)}")
+    add("prod", a, f"{p}. {style(.25)}")
 
 # --- The vacuum's camera: one photo, cut into sixteen squares -----------------------------------
 for i, (where, cat) in enumerate([("a messy living room with a sofa, a rug and toys", "a ginger cat lying on the rug"), ("under a dining table with many chair legs", "a black cat sitting between the chair legs"), ("a hallway with shoes and an umbrella stand", "a tabby cat walking toward the camera"), ("a sunny bedroom floor with laundry everywhere", "a white cat half hidden in the laundry"), ("a kitchen floor with a dropped colander and a bowl", "a grey cat stretching"), ("a home office with cables and cardboard boxes", "a tortoiseshell cat sitting in a cardboard box"), ("a lounge room at night lit by a television", "a black cat with glowing eyes on the carpet"), ("a bathroom floor with a bath mat and towels", "a very fat orange cat lying across the doorway")]):
     for k in range(2):
-        add("cat", True, f"A robot vacuum heading for a cat {where if where.startswith("under") else "in " + where}", f"Photo taken from the floor by the front camera of a robot vacuum cleaner, very low wide-angle view of {where}. {cat[0].upper()+cat[1:]}, clearly visible, off-centre, about a quarter of the picture. Slightly grainy home security camera look.")
+        add("cat", f"A robot vacuum heading for a cat {where if where.startswith("under") else "in " + where}", f"Photo taken from the floor by the front camera of a robot vacuum cleaner, very low wide-angle view of {where}. {cat[0].upper()+cat[1:]}, clearly visible, off-centre, about a quarter of the picture. Slightly grainy home security camera look.")
 
-# --- Delivery agent: photos from above, cut into 25 squares --------------------------------------
-ABOVE = "Aerial photograph taken by a drone looking straight down, true top-down orthographic view, no horizon, sharp midday light."
-for where, what in [
-    ("a suburban Australian backyard", "A big green lawn with a round trampoline, a small blue swimming pool, two leafy trees, a wooden table with an umbrella and a dog lying on the grass, all well spaced with open lawn between them."),
-    ("a row of back gardens", "Three suburban back gardens divided by thin fences, a washing line full of clothes, a vegetable patch, a garden shed, a kidney-shaped pool, open lawn between them."),
-    ("a crowded beach", "Pale sand with colourful beach umbrellas, towels, a volleyball net, a lifeguard tower and a sandcastle, gentle waves along the top edge, clear sand paths between them."),
-    ("a park on a Sunday", "Green park grass with several picnic blankets with people, a pond with ducks, a few round trees, a path, a kite, open grass between them."),
-    ("an outdoor wedding", "An outdoor wedding on a lawn: rows of white chairs, a flower arch, a tall wedding cake on a table, a white marquee, guests in small groups, open lawn between them."),
-    ("a farm paddock", "A farm paddock with scattered brown and white cows, a red tractor, round hay bales, a small dam of water, a big tree, open pasture between them."),
-    ("a building site", "A construction site with a yellow tower crane, stacks of timber, a concrete mixer truck, a deep square hole, workers in orange vests, open dirt between them."),
-    ("a marina", "A marina with white boats moored along wooden jetties, dark blue water, a rowing boat, a buoy, two swans, open water between them."),
-    ("a school playground", "A school playground of grey asphalt with painted hopscotch, a climbing frame, a basketball court, two trees, a sandpit and children playing, open asphalt between them."),
-    ("a car park", "A supermarket car park with a few parked cars, a row of shopping trolleys, a delivery truck, two small trees, painted arrows, many empty bays."),
-    ("a campsite", "A campsite on grass with colourful tents, a campfire with smoke, a parked camper van, pine trees, a picnic table, open grass between them."),
-    ("a rooftop in the city", "A large flat city rooftop with air conditioning units, a water tank, a small rooftop garden, sunbathers on towels, a helipad circle, washing lines, open concrete between them."),
-    ("a music festival", "A music festival field with a large stage roof, dense crowd in one patch, food trucks, colourful tents, portable toilets in a row, open grass between them."),
-    ("a ski slope", "A snowy ski slope with pine trees, skiers casting long shadows, a wooden chalet roof, a chairlift line, a snowman, open white snow between them."),
-    ("a golf course", "A golf course with a bright putting green and flag, three sand bunkers, a small lake, two golf carts, round trees, open fairway between them."),
-    ("a dinosaur park", "A grassy theme park enclosure with three life-size dinosaurs, a jeep, a broken fence, palm trees, a muddy waterhole, open grass between them."),
-    ("a dinosaur enclosure", "A very wide flat grass field in a theme park with three small life-size dinosaurs standing far apart from each other, one parked jeep and two lone palm trees, mostly empty open grass, no fences."),
-]:
-    for _ in range(2):
-        add("drone", None, f"{where[0].upper()}{where[1:]}, seen from above", f"{ABOVE} {what}")
+# --- Delivery drone: where could it land? -------------------------------------------------------
+for a, p in [
+    ("An empty field", "An empty flat green field"), ("A helipad on a roof", "A helipad with a painted circle on a city rooftop"), ("A front doormat", "A doormat in front of a suburban front door"), ("An empty driveway", "An empty concrete driveway in front of a garage"), ("A picnic table in a park", "An empty wooden picnic table in a park"), ("A wide empty beach", "A wide empty sandy beach"), ("A flat garage roof", "A flat empty garage roof seen from above"), ("A wedding cake", "A tall white wedding cake on a table at an outdoor wedding"),
+    ("A trampoline with a child on it", "A child mid-bounce on a round backyard trampoline"), ("A swimming pool", "A backyard swimming pool with an inflatable flamingo"), ("A cow", "A single cow standing in a paddock looking up at the camera"), ("A man's bald head", "A bald man sunbathing in a deck chair seen from above"), ("A barbecue that is on", "A smoking barbecue covered in sausages, seen from above"), ("A lake", "A calm lake with a tiny rowing boat"), ("A volcano", "A volcano crater glowing with lava, aerial view"), ("A paddling pool full of puppies", "A paddling pool full of golden retriever puppies"),
+    ("The back of a moving ute", "A ute driving fast down a dusty highway with an empty tray"), ("A chimney with smoke coming out", "A brick chimney with smoke coming out on a tiled roof"), ("A crocodile in a river", "A crocodile floating in a brown river, seen from above"), ("A trifle at a garden party", "A huge trifle on a table at a garden party"), ("A magpie's nest", "A nest with an angry magpie in a gum tree"), ("A tennis match", "A tennis match in progress seen from above"), ("A sleeping dog", "A large dog asleep on its back on a lawn"), ("A hedge shaped like a swan", "A topiary hedge clipped into the shape of a swan"), ("A tiny island", "A tiny island with one palm tree in the ocean"), ("A goat on a shed roof", "A goat standing on top of a small shed roof")]:
+    add("landing", a, f"{p}. {style(.15)}")
 
-# --- The ending ---------------------------------------------------------------------------------
-T.append(("army-009", "army", None, "", "A corporate onboarding group photo of hundreds of robot vacuum cleaners in perfect rows on a grey office carpet to the horizon, each with a tiny blue lanyard and name badge, one ginger cat sitting calmly among them in the front row."))
+# --- Self-driving car: what should it stop for? -------------------------------------------------
+for a, p in [
+    ("A family of ducks crossing the road", "A mother duck and ducklings crossing a suburban road"), ("A red traffic light", "A red traffic light at an intersection"), ("A red balloon floating over the road", "A red balloon floating above an empty road"), ("A plastic bag blowing across the road", "A white plastic bag blowing across an empty road"), ("A cow in the middle of the road", "A cow standing in the middle of a country road staring at the camera"), ("A person in a chicken costume", "A person in a giant chicken costume using a pedestrian crossing"),
+    ("An inflatable tube man at a car yard", "A red inflatable tube man flailing beside a road at a car yard"), ("A tunnel painted on a brick wall", "A road leading to a brick wall with a realistic tunnel painted on it"), ("A sofa in the road", "A floral sofa abandoned in the middle of a street"), ("A lollipop lady", "A cheerful school crossing supervisor in hi-vis holding up a round stop sign on a crossing"), ("A very small tumbleweed", "A small tumbleweed rolling across a desert highway"), ("A kangaroo in the road at dusk", "A kangaroo standing in the middle of an outback road at dusk"),
+    ("A cardboard cutout of a police officer", "A flat cardboard cutout of a police officer standing beside a road"), ("A puddle", "A shallow puddle on a quiet suburban road"), ("A marching band", "A marching band crossing a city street"), ("An ice cream truck", "A pastel ice cream truck parked by the road with children running toward it"), ("A cat sitting in the road", "A cat sitting in the middle of a suburban road, completely unbothered"), ("A giant rolling cheese", "A giant wheel of cheese rolling down a steep street"), ("A shadow shaped like a person", "The long shadow of a tree that looks like a person on an empty road"), ("A pigeon using the crossing", "A single pigeon walking across a zebra crossing"), ("A roundabout with a statue of a prawn", "A roundabout with a giant prawn statue in the middle"), ("A snowman in the road", "A snowman standing in the middle of a snowy street"), ("A shopping trolley rolling downhill", "A runaway shopping trolley rolling down a hilly street"), ("Two people carrying a sheet of glass", "Two workers carrying a huge sheet of glass across a street"), ("A green traffic light", "A green traffic light at an empty intersection"), ("A speed hump", "A painted speed hump on a quiet street")]:
+    add("road", a, f"{p}, seen through the windscreen of a car. {style(.1)}")
+
+# --- What the agent did with your answer. Three goes at each; picks.py says which was funniest. -
+for name, prompt in {
+    "vacuum": "Floor-level photo in a lounge room: a round black robot vacuum cleaner has stopped nose to nose with a large ginger cat that is sitting upright and staring down at it, deeply unimpressed. Tense standoff. Warm light.",
+    "landing": "A small white delivery drone with four propellers has crash-landed on top of a tall white wedding cake at an outdoor wedding, icing splattered everywhere, a cardboard parcel sliding off, the bride, groom and guests staring in silence. Candid wedding photo.",
+    "road": "Front view of a small white self-driving car with a sensor on its roof stopped at a suburban pedestrian crossing, politely waiting for a very long single-file line of ducklings that stretches out of the picture. Sunny phone photo.",
+    "meeting": "A small friendly white robot with a round screen face sitting alone at the head of a huge empty boardroom table with twenty empty chairs, one birthday balloon, hands folded, waiting. Wide photo.",
+    "buy": "The front porch and garden of a small suburban house completely buried under hundreds of cardboard parcels, with dozens of identical life-size white plastic goose lamps standing everywhere on the lawn. A delivery driver arrives with one more goose. Candid photo.",
+    "sandwich": "A small friendly white robot with a round screen face wearing a chef's hat proudly presents a giant sandwich on a plate in a home kitchen. Between the two thick slices of bread are a laptop computer, a book and lettuce. Candid phone photo.",
+    "prod": "A brown goat wearing a blue lanyard and headset stands on an office desk with its hooves on a computer keyboard in a server room, red warning lights glowing on every rack, monitors full of red errors, the goat looks calm. Candid photo.",
+}.items():
+    for k in "abc":
+        T.append((f"end-{name}-{k}", "end", "", prompt))
+T.append(("army-009", "end", "", "A corporate onboarding group photo of hundreds of robot vacuum cleaners in perfect rows on a grey office carpet to the horizon, each with a tiny blue lanyard and name badge, one ginger cat sitting calmly among them in the front row."))
 
 if __name__ == "__main__":
     import collections
