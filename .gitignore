@@ -37,3 +37,8 @@ next-env.d.ts
 
 # local tooling
 .claude
+
+# captcha renders
+/scripts/captcha/.venv
+/scripts/captcha/renders
+__pycache__
