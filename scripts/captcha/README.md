@@ -1,6 +1,6 @@
 # Captcha footage
 
-Everything in `public/images/captcha/` was made on one Mac. No people, pets or places in it are real.
+Everything in `public/images/captcha/` was made on one Mac. No people, pets or places in it are real. The robot is drawn live, and only its shape is a file.
 
 | What | How it was made |
 | --- | --- |
@@ -8,6 +8,7 @@ Everything in `public/images/captcha/` was made on one Mac. No people, pets or p
 | Mugshots | The cat first, then the same photo edited with FLUX.3 so the wall and the flash never change |
 | Things out at sea | Cropped from the beach, moved to open water with FLUX.3, then cut out with SAM |
 | Clips | LTX-2.3 from a first picture. The two question clips play forwards then backwards, so they repeat and nothing leaves its square |
+| The robot arm (`robot/arm.bin`) | The manufacturer’s own CAD, from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (Apache 2.0, licence next to the file), shrunk in Blender to one detailed version and one simple one |
 | Boxes, text, arrests and the trip out to sea | Drawn by the site |
 
 ## What makes a question work
@@ -23,6 +24,7 @@ Look at real frames from that kind of camera first, and put every draft next to 
 
 - **Home camera at night:** black and white, lit only from the lens. Near things are blown out, the corners are black, shadows are thin and hard, and the date is small, plain and white.
 - **Lifesaving drone:** murky green water, low contrast, slightly tilted, and people are small.
+- **Robot webcam:** a printed wood desk, a fabric office partition, one soft overhead shadow, a loose cable, dark corners.
 - **Mugshot:** a cheap camera with the flash on, slightly soft.
 - Put the finished clip through one low-bitrate encode before the real one.
 

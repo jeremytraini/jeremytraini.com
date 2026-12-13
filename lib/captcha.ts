@@ -1,7 +1,7 @@
 /** Everything the captcha can ask, shared by the page and the API that stores the answers. */
 
 export interface Round {
-  id: "hair" | "intruder" | "shark";
+  id: "hair" | "intruder" | "shark" | "egg";
   /** The question, split so the second half can be set larger. */
   ask: [string, string];
   /** What the answer will do. */
@@ -13,7 +13,7 @@ export interface Round {
   /** The photo behind the grid, and a clip of the same thing if it moves. */
   picture: string;
   video?: string;
-  /** Sixteen squares over one photo, as [id, what is in it]. */
+  /** Sixteen squares over one photo, as [id, what is in it]. For the egg, the ways it can end up. */
   squares: [string, string][];
 }
 
@@ -67,7 +67,19 @@ export const rounds: Round[] = [
       "seaweed on the sand", "white water", "open water", "open water",
     ]),
   },
+  {
+    id: "egg",
+    ask: ["Show the robot how to", "put an egg in the cup"],
+    why: "Drag the egg. It will copy what you do.",
+    live: ["Lesson saved", "Updating the others"],
+    agent: "Egg robot",
+    picture: "robot/question.webp",
+    squares: [["cup", "in the cup"], ["broken", "broken"], ["beside", "next to the cup"]],
+  },
 ];
+
+/** Where the egg can end up. */
+export type Outcome = "cup" | "broken" | "beside";
 
 /** What one visitor picked. This is the row we would train on. */
 export interface Answer {
@@ -78,20 +90,28 @@ export interface Answer {
   picked: string[];
   ms: number;
   automated: boolean;
+  /** How they moved the egg: milliseconds, millimetres across and millimetres up, over and over. */
+  path?: number[];
 }
 
 const isList = (value: unknown): value is string[] => Array.isArray(value) && new Set(value).size === value.length;
 
+const MOST_STEPS = 180;
+const isPath = (value: unknown): value is number[] =>
+  Array.isArray(value) && value.length <= MOST_STEPS && value.length % 3 === 0 && value.every((n) => Number.isInteger(n) && Math.abs(n) < 100_000);
+
 /** Accepts only answers the captcha could really have produced. */
 export function parseAnswer(value: unknown): Answer | null {
   if (typeof value !== "object" || value === null) return null;
-  const { visit, question, shown, picked, ms, automated } = value as Record<string, unknown>;
+  const { visit, question, shown, picked, ms, automated, path } = value as Record<string, unknown>;
 
   const round = rounds.find(({ id }) => id === question);
   if (!round || typeof visit !== "string" || !/^[0-9a-f-]{36}$/.test(visit)) return null;
   if (!isList(shown) || !isList(picked) || !Number.isInteger(ms) || (ms as number) < 0) return null;
-  if (shown.length !== 16 || !shown.every((item) => round.squares.some(([id]) => id === item))) return null;
+  if (shown.length !== round.squares.length || !shown.every((item) => round.squares.some(([id]) => id === item))) return null;
   if (!picked.every((item) => shown.includes(item))) return null;
 
-  return { visit, question: round.id, shown, picked, ms: ms as number, automated: automated === true };
+  if (path !== undefined && (round.id !== "egg" || !isPath(path))) return null;
+
+  return { visit, question: round.id, shown, picked, ms: ms as number, automated: automated === true, ...(path && { path }) };
 }
