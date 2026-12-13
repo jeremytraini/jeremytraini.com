@@ -332,6 +332,22 @@ h2 {
 .var:is([data-moment="5"], [data-moment="6"]) .var-decision { opacity: 1; animation: decide .3s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes decide { from { opacity: 0; scale: 1 .2; } }
 
+/* The part of the picture that can be dragged. The rest still scrolls the page. */
+.grip {
+  position: absolute;
+  width: 34%;
+  height: 46%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -78%);
+}
+.grip:active { cursor: grabbing; }
+
 .captcha-actions { display: flex; align-items: center; gap: .5rem; min-height: 64px; margin-top: 8px; }
 .captcha-message { flex: 1; font-weight: 500; line-height: 1.25; text-wrap: balance; }
 .captcha-retry { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); }

@@ -11,7 +11,7 @@ import { loadImage } from "./shared";
 
 export const SIZE = 640;
 const FRAME = 1000 / 20;
-const QUALITY = 0.68;
+export const QUALITY = 0.68;
 const PATIENCE = 6000;
 const FOLDER = "/images/captcha/";
 
@@ -69,7 +69,8 @@ export function preload(scene: Scene) {
   filesOf(scene).forEach((file) => load(file).catch(() => {}));
 }
 
-function makeNoise() {
+/** The speckle of a small sensor, a little bigger than the picture so it can be moved around. */
+export function makeNoise() {
   const noise = document.createElement("canvas");
   noise.width = noise.height = SIZE * 1.25;
   const context = noise.getContext("2d")!;
@@ -81,6 +82,14 @@ function makeNoise() {
   context.putImageData(pixels, 0, 0);
   return noise;
 }
+
+export const Notice = ({ app, title, text, low }: Omit<Scene["notice"], "at">) => (
+  <div className="notice" data-low={low}>
+    <p><span>{app}</span> <span>now</span></p>
+    <strong>{title}</strong>
+    <p>{text}</p>
+  </div>
+);
 
 export default function Screen({ scene, still, onEnd }: { scene: Scene; still: boolean; onEnd: (result: string, picture?: string) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -170,13 +179,7 @@ export default function Screen({ scene, still, onEnd }: { scene: Scene; still: b
   return (
     <div className="feed screen" role="img" aria-label={scene.label}>
       <canvas ref={canvas} width={SIZE} height={SIZE} />
-      {noticed && (
-        <div className="notice" data-low={scene.notice.low}>
-          <p><span>{scene.notice.app}</span> <span>now</span></p>
-          <strong>{scene.notice.title}</strong>
-          <p>{scene.notice.text}</p>
-        </div>
-      )}
+      {noticed && <Notice {...scene.notice} />}
     </div>
   );
 }
